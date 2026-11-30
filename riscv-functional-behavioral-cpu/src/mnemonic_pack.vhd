@@ -9,111 +9,118 @@
 -- Implementation: ---------------------------------------------------------------
 package mnemonic_pack is
 
-  ------------------------------------------------------------------------------
-  -- Mnemonic type
-  constant mnemonic_width : natural := 6;
-  subtype mnemonic_type is string(1 to mnemonic_width);
+    ------------------------------------------------------------------------------
+    -- Mnemonic type
+    constant mnemonic_width : natural := 6;
 
-  ------------------------------------------------------------------------------
-  -- Instruction mnemonics
+    subtype mnemonic_type is string(1 to mnemonic_width);
 
-  -- Loads
-  constant LB_mnemonic     : mnemonic_type := "LB    ";
-  constant LH_mnemonic     : mnemonic_type := "LH    ";
-  constant LW_mnemonic     : mnemonic_type := "LW    ";
-  constant LBU_mnemonic    : mnemonic_type := "LBU   ";
-  constant LHU_mnemonic    : mnemonic_type := "LHU   ";
+    ------------------------------------------------------------------------------
+    -- Instruction mnemonics
 
-  -- Stores
-  constant SB_mnemonic     : mnemonic_type := "SB    ";
-  constant SH_mnemonic     : mnemonic_type := "SH    ";
-  constant SW_mnemonic     : mnemonic_type := "SW    ";
+    -- Loads
+    constant lb_mnemonic  : mnemonic_type := "LB    ";
+    constant lh_mnemonic  : mnemonic_type := "LH    ";
+    constant lw_mnemonic  : mnemonic_type := "LW    ";
+    constant lbu_mnemonic : mnemonic_type := "LBU   ";
+    constant lhu_mnemonic : mnemonic_type := "LHU   ";
 
-  -- Arithmetic
-  constant ADD_mnemonic    : mnemonic_type := "ADD   ";
-  constant SUB_mnemonic    : mnemonic_type := "SUB   ";
-  constant ADDI_mnemonic   : mnemonic_type := "ADDI  ";
+    -- Stores
+    constant sb_mnemonic : mnemonic_type := "SB    ";
+    constant sh_mnemonic : mnemonic_type := "SH    ";
+    constant sw_mnemonic : mnemonic_type := "SW    ";
 
-  -- Special arithmetic / load / move
-  constant LUI_mnemonic    : mnemonic_type := "LUI   ";
-  constant AUIPC_mnemonic  : mnemonic_type := "AUIPC ";
+    -- Arithmetic
+    constant add_mnemonic  : mnemonic_type := "ADD   ";
+    constant sub_mnemonic  : mnemonic_type := "SUB   ";
+    constant addi_mnemonic : mnemonic_type := "ADDI  ";
 
-  -- Logical
-  constant XOR_mnemonic    : mnemonic_type := "XOR   ";
-  constant OR_mnemonic     : mnemonic_type := "OR    ";
-  constant AND_mnemonic    : mnemonic_type := "AND   ";
-  constant XORI_mnemonic   : mnemonic_type := "XORI  ";
-  constant ORI_mnemonic    : mnemonic_type := "ORI   ";
-  constant ANDI_mnemonic   : mnemonic_type := "ANDI  ";
+    -- Special arithmetic / load / move
+    constant lui_mnemonic   : mnemonic_type := "LUI   ";
+    constant auipc_mnemonic : mnemonic_type := "AUIPC ";
 
-  -- Shift
-  constant SLL_mnemonic    : mnemonic_type := "SLL   ";
-  constant SRL_mnemonic    : mnemonic_type := "SRL   ";
-  constant SRA_mnemonic    : mnemonic_type := "SRA   ";
-  constant SLLI_mnemonic   : mnemonic_type := "SLLI  ";
-  constant SRLI_mnemonic   : mnemonic_type := "SRLI  ";
-  constant SRAI_mnemonic   : mnemonic_type := "SRAI  ";
+    -- Logical
+    constant xor_mnemonic  : mnemonic_type := "XOR   ";
+    constant or_mnemonic   : mnemonic_type := "OR    ";
+    constant and_mnemonic  : mnemonic_type := "AND   ";
+    constant xori_mnemonic : mnemonic_type := "XORI  ";
+    constant ori_mnemonic  : mnemonic_type := "ORI   ";
+    constant andi_mnemonic : mnemonic_type := "ANDI  ";
 
-  -- Compare
-  constant SLT_mnemonic    : mnemonic_type := "SLT   ";
-  constant SLTU_mnemonic   : mnemonic_type := "SLTU  ";
-  constant SLTI_mnemonic   : mnemonic_type := "SLTI  ";
-  constant SLTIU_mnemonic  : mnemonic_type := "SLTIU ";
+    -- Shift
+    constant sll_mnemonic  : mnemonic_type := "SLL   ";
+    constant srl_mnemonic  : mnemonic_type := "SRL   ";
+    constant sra_mnemonic  : mnemonic_type := "SRA   ";
+    constant slli_mnemonic : mnemonic_type := "SLLI  ";
+    constant srli_mnemonic : mnemonic_type := "SRLI  ";
+    constant srai_mnemonic : mnemonic_type := "SRAI  ";
 
-  -- Branch
-  constant BEQ_mnemonic    : mnemonic_type := "BEQ   ";
-  constant BNE_mnemonic    : mnemonic_type := "BNE   ";
-  constant BLT_mnemonic    : mnemonic_type := "BLT   ";
-  constant BGE_mnemonic    : mnemonic_type := "BGE   ";
-  constant BLTU_mnemonic   : mnemonic_type := "BLTU  ";
-  constant BGEU_mnemonic   : mnemonic_type := "BGEU  ";
+    -- Compare
+    constant slt_mnemonic   : mnemonic_type := "SLT   ";
+    constant sltu_mnemonic  : mnemonic_type := "SLTU  ";
+    constant slti_mnemonic  : mnemonic_type := "SLTI  ";
+    constant sltiu_mnemonic : mnemonic_type := "SLTIU ";
 
-  -- Jump
-  constant JAL_mnemonic    : mnemonic_type := "JAL   ";
-  constant JALR_mnemonic   : mnemonic_type := "JALR  ";
+    -- Branch
+    constant beq_mnemonic  : mnemonic_type := "BEQ   ";
+    constant bne_mnemonic  : mnemonic_type := "BNE   ";
+    constant blt_mnemonic  : mnemonic_type := "BLT   ";
+    constant bge_mnemonic  : mnemonic_type := "BGE   ";
+    constant bltu_mnemonic : mnemonic_type := "BLTU  ";
+    constant bgeu_mnemonic : mnemonic_type := "BGEU  ";
 
-  -- Ebreak
-  constant EBREAK_mnemonic : mnemonic_type := "EBREAK";
+    -- Jump
+    constant jal_mnemonic  : mnemonic_type := "JAL   ";
+    constant jalr_mnemonic : mnemonic_type := "JALR  ";
 
-  -- Pseudo instruction (ADDI x0, x0, 0)
-  constant NOP_mnemonic    : mnemonic_type := "NOP   ";
+    -- Ebreak
+    constant ebreak_mnemonic : mnemonic_type := "EBREAK";
 
-  ------------------------------------------------------------------------------
-  -- Assembler directive
-  constant VAL_mnemonic    : mnemonic_type := "VAL   ";
+    -- Pseudo instruction (ADDI x0, x0, 0)
+    constant nop_mnemonic : mnemonic_type := "NOP   ";
 
-  ------------------------------------------------------------------------------
-  -- Conversion
+    ------------------------------------------------------------------------------
+    -- Assembler directive
+    constant val_mnemonic : mnemonic_type := "VAL   ";
 
-  function to_mnemonic (constant s : in string) return mnemonic_type;
+    ------------------------------------------------------------------------------
+    -- Conversion
 
-  function parse_mnemonic (constant m : in mnemonic_type) return string;
+    function to_mnemonic (
+        constant s : in string
+    ) return mnemonic_type;
 
-end mnemonic_pack;
+    function parse_mnemonic (
+        constant m : in mnemonic_type
+    ) return string;
 
+end package mnemonic_pack;
 
 package body mnemonic_pack is
 
+    function to_mnemonic (
+        constant s : in string
+    ) return mnemonic_type is
 
-  function to_mnemonic (constant s : in string) return mnemonic_type is
+        constant len    : natural       := minimum(s'length, mnemonic_width);
+        variable result : mnemonic_type := (others => ' ');
 
-    constant len    : natural       := minimum(s'length, mnemonic_width);
-    variable result : mnemonic_type := (others => ' ');
+    begin
 
-  begin
-    result(1 to len) := s(s'left to s'left + len - 1);
+        result(1 to len) := s(s'left to s'left + len - 1);
 
-    return result;
+        return result;
 
-  end to_mnemonic;
+    end function to_mnemonic;
 
+    function parse_mnemonic (
+        constant m : in mnemonic_type
+    ) return string is
 
-  function parse_mnemonic (constant m : in mnemonic_type) return string is
+    begin
 
-  begin
+        return m;
 
-    return m;
+    end function parse_mnemonic;
 
-  end parse_mnemonic;
-
-end mnemonic_pack;
+end package body mnemonic_pack;
