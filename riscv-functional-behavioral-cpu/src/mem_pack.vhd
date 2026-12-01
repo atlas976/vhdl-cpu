@@ -124,11 +124,11 @@ package body mem_pack is
 
                     when others =>
 
-                if (v(1) = '@') then
+                        if (v(1) = '@') then
                             read(l, v(1 to 5), success); assert success
                                 report "Reading line failed , probably wrong format"
                                 severity failure;
-                    i := to_addr_type(v(1 to 5));
+                            i := to_addr_type(v(1 to 5));
                             if (i > (2 ** AddrWidth) / 2) then
                                 constants := true;
                             elsif (i >= 2 ** MemoryAddrSize) then
@@ -136,36 +136,36 @@ package body mem_pack is
                                     report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned((2 ** AddrWidth), RegDataSize)))
                                     severity failure;
                             end if;
-                    next line_loop;
-                elsif (v(1) = '#') then
+                            next line_loop;
+                        elsif (v(1) = '#') then
                             read(l, v(1 to 5), success); assert success
                                 report "Reading line failed , probably wrong format"
                                 severity failure;
-                    imm     := to_imm(v(1 to 5));
-                    imm_set := TRUE;
-                elsif (v(1) = 'x') then
+                            imm     := to_imm(v(1 to 5));
+                            imm_set := TRUE;
+                        elsif (v(1) = 'x') then
                             read(l, v(1 to 2), success); assert success
                                 report "Reading line failed , probably wrong format"
                                 severity failure;
-                    if (r1_set) then
-                        if (r2_set) then
-                            r3     := to_reg_type(v(1 to 2));
-                            r3_set := TRUE;
+                            if (r1_set) then
+                                if (r2_set) then
+                                    r3     := to_reg_type(v(1 to 2));
+                                    r3_set := TRUE;
+                                else
+                                    r2     := to_reg_type(v(1 to 2));
+                                    r2_set := TRUE;
+                                end if;
+                            else
+                                r1     := to_reg_type(v(1 to 2));
+                                r1_set := TRUE;
+                            end if;
                         else
-                            r2     := to_reg_type(v(1 to 2));
-                            r2_set := TRUE;
-                        end if;
-                    else
-                        r1     := to_reg_type(v(1 to 2));
-                        r1_set := TRUE;
-                    end if;
-                else
                             read(l, v(2 to 6), success); assert success
                                 report "Reading line failed , probably wrong format"
                                 severity failure;
-                    mnemonic     := to_mnemonic(v(1 to 6));
-                    mnemonic_set := TRUE;
-                end if;
+                            mnemonic     := to_mnemonic(v(1 to 6));
+                            mnemonic_set := TRUE;
+                        end if;
 
                 end case;
 
