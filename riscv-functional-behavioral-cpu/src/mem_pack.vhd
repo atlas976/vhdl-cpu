@@ -62,6 +62,7 @@ package body mem_pack is
         variable r1_set       : boolean;
         variable r2_set       : boolean;
         variable r3_set       : boolean;
+        variable constants    : boolean;
         variable mnemonic     : mnemonic_type;
         variable mnemonic_set : boolean;
         variable v            : string(1 to 50);
