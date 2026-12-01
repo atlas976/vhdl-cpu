@@ -9,6 +9,7 @@ library work;
 
 library ieee;
     use ieee.numeric_bit.all;
+    use ieee.std_logic_1164;
 ----------------------------------------------------------------------------------
 
 -- Implementation: ---------------------------------------------------------------
@@ -322,115 +323,7 @@ end package inst_execute_pack;
 
 package body inst_execute_pack is
 
-    -- Loads (I-Type) ---------------------------------------------------------
-
-    procedure exec_lb (
-        rd     : in reg_type;
-        rs1    : in reg_type;
-        imm    : in integer;
-        reg    : inout reg_file_type;
-        memory : in mem_type
-    ) is
-    begin
-
-        null; -- TODO: implement LB
-
-    end procedure exec_lb;
-
-    procedure exec_lh (
-        rd     : in reg_type;
-        rs1    : in reg_type;
-        imm    : in integer;
-        reg    : inout reg_file_type;
-        memory : in mem_type
-    ) is
-    begin
-
-        null; -- TODO: implement LH
-
-    end procedure exec_lh;
-
-    procedure exec_lw (
-        rd     : in reg_type;
-        rs1    : in reg_type;
-        imm    : in integer;
-        reg    : inout reg_file_type;
-        memory : in mem_type
-    ) is
-    begin
-
-        null; -- TODO: implement LW
-
-    end procedure exec_lw;
-
-    procedure exec_lbu (
-        rd     : in reg_type;
-        rs1    : in reg_type;
-        imm    : in integer;
-        reg    : inout reg_file_type;
-        memory : in mem_type
-    ) is
-    begin
-
-        null; -- TODO: implement LBU
-
-    end procedure exec_lbu;
-
-    procedure exec_lhu (
-        rd     : in reg_type;
-        rs1    : in reg_type;
-        imm    : in integer;
-        reg    : inout reg_file_type;
-        memory : in mem_type
-    ) is
-    begin
-
-        null; -- TODO: implement LHU
-
-    end procedure exec_lhu;
-
-    -- Stores (S-Type) --------------------------------------------------------
-
-    procedure exec_sb (
-        rs1    : in reg_type;
-        rs2    : in reg_type;
-        imm    : in integer;
-        reg    : in reg_file_type;
-        memory : inout mem_type
-    ) is
-    begin
-
-        null; -- TODO: implement SB
-
-    end procedure exec_sb;
-
-    procedure exec_sh (
-        rs1    : in reg_type;
-        rs2    : in reg_type;
-        imm    : in integer;
-        reg    : in reg_file_type;
-        memory : inout mem_type
-    ) is
-    begin
-
-        null; -- TODO: implement SH
-
-    end procedure exec_sh;
-
-    procedure exec_sw (
-        rs1    : in reg_type;
-        rs2    : in reg_type;
-        imm    : in integer;
-        reg    : in reg_file_type;
-        memory : inout mem_type
-    ) is
-    begin
-
-        null; -- TODO: implement SW
-
-    end procedure exec_sw;
-
-    -- Register-Index-Helper / Shamt-Converter  ----------------------------------
+    -- Register-Index-Helper / Shamt-Converter ----------------------------------
 
     function idx (
         r : reg_type
@@ -449,6 +342,298 @@ package body inst_execute_pack is
         return to_integer(unsigned(reg_value(4 downto 0)));
 
     end function shamt;
+
+    -- Loads (I-Type) ---------------------------------------------------------
+
+    procedure exec_lb (
+        rd     : in reg_type;
+        rs1    : in reg_type;
+        imm    : in integer;
+        reg    : inout reg_file_type;
+        memory : in mem_type
+    ) is
+
+        variable mem_addr : integer := 0;
+
+    begin
+
+        mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
+
+        case mem_addr mod INSTR_BYTES is
+
+            when 0 =>
+
+                reg(idx(rd)) := bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(7 downto 0)), 32));
+
+            when 1 =>
+
+                reg(idx(rd)) := bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(15 downto 8)), 32));
+
+            when 2 =>
+
+                reg(idx(rd)) := bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(23 downto 16)), 32));
+
+            when 3 =>
+
+                reg(idx(rd)) := bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(31 downto 24)), 32));
+
+            when others =>
+
+                assert FALSE
+                    report "Not allowed: Memory access has to be aligned!"
+                    severity failure;
+
+        end case;
+
+    end procedure exec_lb;
+
+    procedure exec_lh (
+        rd     : in reg_type;
+        rs1    : in reg_type;
+        imm    : in integer;
+        reg    : inout reg_file_type;
+        memory : in mem_type
+    ) is
+
+        variable mem_addr : integer := 0;
+
+    begin
+
+        mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
+
+        case mem_addr mod INSTR_BYTES is
+
+            when 0 =>
+
+                reg(idx(rd)) := bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(15 downto 0)), 32));
+
+            when 2 =>
+
+                reg(idx(rd)) := bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(31 downto 16)), 32));
+
+            when others =>
+
+                assert FALSE
+                    report "Not allowed: Memory access has to be aligned!"
+                    severity failure;
+
+        end case;
+
+    end procedure exec_lh;
+
+    procedure exec_lw (
+        rd     : in reg_type;
+        rs1    : in reg_type;
+        imm    : in integer;
+        reg    : inout reg_file_type;
+        memory : in mem_type
+    ) is
+
+        variable mem_addr : integer := 0;
+
+    begin
+
+        mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
+
+        case mem_addr mod INSTR_BYTES is
+
+            when 0 =>
+
+                reg(idx(rd)) := memory(mem_addr / INSTR_BYTES);
+
+            when others =>
+
+                assert FALSE
+                    report "Not allowed: Memory access has to be aligned!"
+                    severity failure;
+
+        end case;
+
+    end procedure exec_lw;
+
+    procedure exec_lbu (
+        rd     : in reg_type;
+        rs1    : in reg_type;
+        imm    : in integer;
+        reg    : inout reg_file_type;
+        memory : in mem_type
+    ) is
+
+        variable mem_addr : integer := 0;
+
+    begin
+
+        mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
+
+        case mem_addr mod INSTR_BYTES is
+
+            when 0 =>
+
+                reg(idx(rd)) := bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(7 downto 0)), 32));
+
+            when 1 =>
+
+                reg(idx(rd)) := bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(15 downto 8)), 32));
+
+            when 2 =>
+
+                reg(idx(rd)) := bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(23 downto 16)), 32));
+
+            when 3 =>
+
+                reg(idx(rd)) := bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(31 downto 24)), 32));
+
+            when others =>
+
+                assert FALSE
+                    report "Not allowed: Memory access has to be aligned!"
+                    severity failure;
+
+        end case;
+
+    end procedure exec_lbu;
+
+    procedure exec_lhu (
+        rd     : in reg_type;
+        rs1    : in reg_type;
+        imm    : in integer;
+        reg    : inout reg_file_type;
+        memory : in mem_type
+    ) is
+
+        variable mem_addr : integer := 0;
+
+    begin
+
+        mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
+
+        case mem_addr mod INSTR_BYTES is
+
+            when 0 =>
+
+                reg(idx(rd)) := bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(15 downto 0)), 32));
+
+            when 2 =>
+
+                reg(idx(rd)) := bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(31 downto 16)), 32));
+
+            when others =>
+
+                assert FALSE
+                    report "Not allowed: Memory access has to be aligned!"
+                    severity failure;
+
+        end case;
+
+    end procedure exec_lhu;
+
+    -- Stores (S-Type) --------------------------------------------------------
+
+    procedure exec_sb (
+        rs1    : in reg_type;
+        rs2    : in reg_type;
+        imm    : in integer;
+        reg    : in reg_file_type;
+        memory : inout mem_type
+    ) is
+
+        variable mem_addr : integer;
+
+    begin
+
+        mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
+
+        case mem_addr mod INSTR_BYTES is
+
+            when 0 =>
+
+                memory(mem_addr / INSTR_BYTES)(7 downto 0) := reg(idx(rs2))(7 downto 0);
+
+            when 1 =>
+
+                memory(mem_addr / INSTR_BYTES)(15 downto 8) := reg(idx(rs2))(7 downto 0);
+
+            when 2 =>
+
+                memory(mem_addr / INSTR_BYTES)(23 downto 16) := reg(idx(rs2))(7 downto 0);
+
+            when 3 =>
+
+                memory(mem_addr / INSTR_BYTES)(31 downto 24) := reg(idx(rs2))(7 downto 0);
+
+            when others =>
+
+                assert FALSE
+                    report "Not allowed: Memory access has to be aligned!"
+                    severity failure;
+
+        end case;
+
+    end procedure exec_sb;
+
+    procedure exec_sh (
+        rs1    : in reg_type;
+        rs2    : in reg_type;
+        imm    : in integer;
+        reg    : in reg_file_type;
+        memory : inout mem_type
+    ) is
+
+        variable mem_addr : integer;
+
+    begin
+
+        mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
+
+        case mem_addr mod INSTR_BYTES is
+
+            when 0 =>
+
+                memory(mem_addr / INSTR_BYTES)(15 downto 0) := reg(idx(rs2))(15 downto 0);
+
+            when 2 =>
+
+                memory(mem_addr / INSTR_BYTES)(31 downto 16) := reg(idx(rs2))(15 downto 0);
+
+            when others =>
+
+                assert FALSE
+                    report "Not allowed: Memory access has to be aligned!"
+                    severity failure;
+
+        end case;
+
+    end procedure exec_sh;
+
+    procedure exec_sw (
+        rs1    : in reg_type;
+        rs2    : in reg_type;
+        imm    : in integer;
+        reg    : in reg_file_type;
+        memory : inout mem_type
+    ) is
+
+        variable mem_addr : integer := 0;
+
+    begin
+
+        mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
+
+        case mem_addr mod INSTR_BYTES is
+
+            when 0 =>
+
+                memory(mem_addr / INSTR_BYTES) := reg(idx(rs2));
+
+            when others =>
+
+                assert FALSE
+                    report "Not allowed: Memory access has to be aligned!"
+                    severity failure;
+
+        end case;
+
+    end procedure exec_sw;
 
     -- Register-register operations (R-Type) ----------------------------------
 
