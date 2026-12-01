@@ -7,6 +7,9 @@
 library std;
     use std.textio.all;
 
+library ieee;
+    use ieee.numeric_bit.all;
+
 library work;
     use work.defs_pack.all;
     use work.mnemonic_pack.all;
@@ -77,16 +80,72 @@ package body mem_pack is
                 next word_loop when not success;
                 next word_loop when v(1) = ' ';
 
+                if (i > (2 ** AddrWidth) / 2) then
+                    constants := true;
+                else
+                    constants := false;
+                end if;
+
+                case (constants) is
+
+                    when true =>
+
+                        if (v(1) = '@') then
+                            read(l, v(1 to 5), success); assert success
+                                report "Reading line failed , probably wrong format"
+                                severity failure;
+                            i := to_addr_type(v(1 to 5));
+                            if (i >= 2 ** MemoryAddrSize) then
+                                assert FALSE
+                                    report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned((2 ** AddrWidth), RegDataSize)))
+                                    severity failure;
+                            end if;
+                            next line_loop;
+                        elsif (v(1) = 'V') then
+                            read(l, v(2 to 5), success); assert success
+                                report "Reading line failed , probably wrong format"
+                                severity failure;
+                            if ((v(2) = 'A') and (v(3) = 'L') and (v(5) = '#')) then
+                                read(l, v(1 to 8), success); assert success
+                                    report "Reading line failed , probably wrong format"
+                                    severity failure;
+                                mem(i) := bit_vector(to_unsigned(hex_val(v(1 to 8)), RegDataSize));
+                            else
+                                assert FALSE
+                                    report "Wrong sementic for VAL in assembler file"
+                                    severity failure;
+                            end if;
+                        else
+                            assert FALSE
+                                report "Only VAL can be used for the address space past " & to_hex_string(bit_vector(to_unsigned((2 ** AddrWidth) / 2, RegDataSize)))
+                                severity failure;
+                        end if;
+
+                    when others =>
+
                 if (v(1) = '@') then
-                    read(l, v(1 to 5), success);
+                            read(l, v(1 to 5), success); assert success
+                                report "Reading line failed , probably wrong format"
+                                severity failure;
                     i := to_addr_type(v(1 to 5));
+                            if (i > (2 ** AddrWidth) / 2) then
+                                constants := true;
+                            elsif (i >= 2 ** MemoryAddrSize) then
+                                assert FALSE
+                                    report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned((2 ** AddrWidth), RegDataSize)))
+                                    severity failure;
+                            end if;
                     next line_loop;
                 elsif (v(1) = '#') then
-                    read(l, v(1 to 5), success);
+                            read(l, v(1 to 5), success); assert success
+                                report "Reading line failed , probably wrong format"
+                                severity failure;
                     imm     := to_imm(v(1 to 5));
                     imm_set := TRUE;
                 elsif (v(1) = 'x') then
-                    read(l, v(1 to 2), success);
+                            read(l, v(1 to 2), success); assert success
+                                report "Reading line failed , probably wrong format"
+                                severity failure;
                     if (r1_set) then
                         if (r2_set) then
                             r3     := to_reg_type(v(1 to 2));
@@ -100,10 +159,14 @@ package body mem_pack is
                         r1_set := TRUE;
                     end if;
                 else
-                    read(l, v(2 to 6), success);
+                            read(l, v(2 to 6), success); assert success
+                                report "Reading line failed , probably wrong format"
+                                severity failure;
                     mnemonic     := to_mnemonic(v(1 to 6));
                     mnemonic_set := TRUE;
                 end if;
+
+                end case;
 
             end loop;
 
@@ -116,6 +179,9 @@ package body mem_pack is
                 r3_set       := FALSE;
                 mnemonic_set := FALSE;
                 imm_set      := FALSE;
+            elsif (constants) then
+                exit line_loop when i = 2 ** MemoryAddrSize - 1;
+                i := i + 1;
             end if;
 
         end loop;

@@ -1035,8 +1035,8 @@ package body inst_execute_pack is
 
     begin
 
-        reg(idx(rd)) := bit_vector(to_signed(pc, RegDataSize));
         pc           := ((to_integer(unsigned(reg(idx(rs1)))) + imm) / 2) * 2;
+        reg(idx(rd)) := bit_vector(to_signed(instr_pc + INSTR_BYTES, RegDataSize));
 
     end procedure exec_jalr;
 
