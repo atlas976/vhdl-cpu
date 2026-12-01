@@ -87,10 +87,4 @@ package defs_pack is
 
     subtype immutyperange is natural range 31 downto 12;
 
-    ------------------------------------------------------------------------------
-
-    -- EBREAK (SYSTEM)
-    constant f3_ebreak  : func3type  := "000";
-    constant f12_ebreak : func12type := "000000000001";
-
 end package defs_pack;

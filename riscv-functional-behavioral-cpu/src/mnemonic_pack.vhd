@@ -4,6 +4,12 @@
 
 -- Libraries: --------------------------------------------------------------------
 
+library ieee;
+    use ieee.numeric_bit.all;
+
+library work;
+    use work.defs_pack.all;
+
 ----------------------------------------------------------------------------------
 
 -- Implementation: ---------------------------------------------------------------
@@ -94,6 +100,18 @@ package mnemonic_pack is
         constant m : in mnemonic_type
     ) return string;
 
+    function to_addr_type (
+        constant s : in string
+    ) return addr_type;
+
+    function to_imm (
+        constant s : in string
+    ) return integer;
+
+    function to_reg_type (
+        constant s : in string
+    ) return reg_type;
+
 end package mnemonic_pack;
 
 package body mnemonic_pack is
@@ -122,5 +140,93 @@ package body mnemonic_pack is
         return m;
 
     end function parse_mnemonic;
+
+    function to_digit (
+        constant c : in character
+    ) return natural is
+    begin
+
+        case c is
+
+            when '0' to '9' =>
+
+                return character'pos(c) - character'pos('0');
+
+            when 'A' to 'F' =>
+
+                return character'pos(c) - character'pos('A') + 10;
+
+            when 'a' to 'f' =>
+
+                return character'pos(c) - character'pos('a') + 10;
+
+            when others =>
+
+                report "Invalid character '" & c & "' in assembler file"
+                    severity failure;
+                return 0;
+
+        end case;
+
+    end function to_digit;
+
+    function to_natural (
+        constant s    : in string;
+        constant base : in positive
+    ) return natural is
+
+        variable digit  : natural;
+        variable result : natural := 0;
+
+    begin
+
+        for i in s'range loop
+
+            digit := to_digit(s(i));
+
+            assert digit < base
+                report "Invalid digit '" & s(i) & "' in """ & s & """"
+                severity failure;
+
+            result := result * base + digit;
+
+        end loop;
+
+        return result;
+
+    end function to_natural;
+
+    function to_addr_type (
+        constant s : in string
+    ) return addr_type is
+    begin
+
+        return to_natural(s, 16) / 2 ** byteaddrsize;
+
+    end function to_addr_type;
+
+    function to_imm (
+        constant s : in string
+    ) return integer is
+
+        constant bits : unsigned := to_unsigned(to_natural(s, 16), 4 * s'length);
+
+    begin
+
+        return to_integer(signed(bits));
+
+    end function to_imm;
+
+    function to_reg_type (
+        constant s : in string
+    ) return reg_type is
+
+        constant index : natural range 0 to 2 ** regaddrsize - 1 := to_natural(s, 10);
+
+    begin
+
+        return bit_vector(to_unsigned(index, regaddrsize));
+
+    end function to_reg_type;
 
 end package body mnemonic_pack;
