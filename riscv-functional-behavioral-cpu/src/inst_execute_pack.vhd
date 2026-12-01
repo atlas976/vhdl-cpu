@@ -775,7 +775,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        reg(to_integer(unsigned(rd))) := bit_vector(to_signed(to_integer(signed(reg(to_integer(unsigned(rs1))))) + imm, RegDataSize));
+        reg(idx(rd)) := bit_vector(to_signed(to_integer(signed(reg(idx(rs1)))) + imm, RegDataSize));
 
     end procedure exec_addi;
 
@@ -787,7 +787,11 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement SLTI
+        if (signed(reg(idx(rs1))) < imm) then
+            reg(idx(rd)) := (0 => '1', others => '0');
+        else
+            reg(idx(rd)) := (others => '0');
+        end if;
 
     end procedure exec_slti;
 
@@ -799,7 +803,11 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement SLTIU
+        if (unsigned(reg(idx(rs1))) < unsigned(to_signed(imm, RegDataSize))) then
+            reg(idx(rd)) := (0 => '1', others => '0');
+        else
+            reg(idx(rd)) := (others => '0');
+        end if;
 
     end procedure exec_sltiu;
 
@@ -811,7 +819,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement XORI
+        reg(idx(rd)) := bit_vector(signed(reg(idx(rs1))) xor to_signed(imm, RegDataSize));
 
     end procedure exec_xori;
 
@@ -823,7 +831,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement ORI
+        reg(idx(rd)) := bit_vector(signed(reg(idx(rs1))) or to_signed(imm, RegDataSize));
 
     end procedure exec_ori;
 
@@ -835,7 +843,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement ANDI
+        reg(idx(rd)) := bit_vector(signed(reg(idx(rs1))) and to_signed(imm, RegDataSize));
 
     end procedure exec_andi;
 
@@ -849,7 +857,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement SLLI
+        reg(idx(rd)) := bit_vector(shift_left(unsigned(reg(idx(rs1))), to_integer(unsigned(shamt))));
 
     end procedure exec_slli;
 
@@ -861,7 +869,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement SRLI
+        reg(idx(rd)) := bit_vector(shift_right(unsigned(reg(idx(rs1))), to_integer(unsigned(shamt))));
 
     end procedure exec_srli;
 
@@ -873,7 +881,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement SRAI
+        reg(idx(rd)) := bit_vector(shift_right(signed(reg(idx(rs1))), to_integer(unsigned(shamt))));
 
     end procedure exec_srai;
 
@@ -886,7 +894,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement LUI
+        reg(idx(rd)) := imm;
 
     end procedure exec_lui;
 
@@ -898,7 +906,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement AUIPC
+        reg(idx(rd)) := bit_vector(to_unsigned(instr_pc, RegDataSize) + unsigned(imm));
 
     end procedure exec_auipc;
 
@@ -914,7 +922,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        if (reg(to_integer(signed(rs1))) = reg(to_integer(signed(rs2)))) then
+        if (reg(idx(rs1)) = reg(idx(rs2))) then
             pc := instr_pc + imm;
         end if;
 
@@ -930,7 +938,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        if not(reg(to_integer(signed(rs1))) = reg(to_integer(signed(rs2)))) then
+        if not(reg(idx(rs1)) = reg(idx(rs2))) then
             pc := instr_pc + imm;
         end if;
 
@@ -946,7 +954,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        if (reg(to_integer(signed(rs1))) < reg(to_integer(signed(rs2)))) then
+        if (signed(reg(idx(rs1))) < signed(reg(idx(rs2)))) then
             pc := instr_pc + imm;
         end if;
 
@@ -962,7 +970,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        if (reg(to_integer(signed(rs1))) >= reg(to_integer(signed(rs2)))) then
+        if (signed(reg(idx(rs1))) >= signed(reg(idx(rs2)))) then
             pc := instr_pc + imm;
         end if;
 
@@ -978,7 +986,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        if (reg(to_integer(unsigned(rs1))) < reg(to_integer(unsigned(rs2)))) then
+        if (unsigned(reg(idx(rs1))) < unsigned(reg(idx(rs2)))) then
             pc := instr_pc + imm;
         end if;
 
@@ -994,7 +1002,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        if (reg(to_integer(unsigned(rs1))) >= reg(to_integer(unsigned(rs2)))) then
+        if (unsigned(reg(idx(rs1))) >= unsigned(reg(idx(rs2)))) then
             pc := instr_pc + imm;
         end if;
 
@@ -1011,8 +1019,8 @@ package body inst_execute_pack is
     ) is
     begin
 
-        reg(to_integer(unsigned(rd))) := bit_vector(to_signed(pc, RegDataSize));
-        pc                            := instr_pc + imm;
+        reg(idx(rd)) := bit_vector(to_signed(pc, RegDataSize));
+        pc           := instr_pc + imm;
 
     end procedure exec_jal;
 
@@ -1024,10 +1032,11 @@ package body inst_execute_pack is
         pc       : inout natural;
         reg      : inout reg_file_type
     ) is
+
     begin
 
-        reg(to_integer(unsigned(rd))) := bit_vector(to_signed(pc, RegDataSize));
-        pc                            := to_integer(unsigned(reg(to_integer(unsigned(rs1))))) + imm;
+        reg(idx(rd)) := bit_vector(to_signed(pc, RegDataSize));
+        pc           := ((to_integer(unsigned(reg(idx(rs1)))) + imm) / 2) * 2;
 
     end procedure exec_jalr;
 
@@ -1038,7 +1047,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        execute := false; -- TODO: implement EBREAK
+        execute := false;
 
     end procedure exec_ebreak;
 
