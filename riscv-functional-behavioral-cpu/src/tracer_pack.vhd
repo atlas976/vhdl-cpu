@@ -61,9 +61,9 @@ package body tracer_pack is
 
     begin
 
-        write(l, string'("PC   | Cmd    | R1  | R2  | Imm   | RD  "));
+        write(l, string'("PC   | Cmd    | R1       | R2       | Imm   | RD       "));
         writeline(f, l);
-        write(l, string'("----------------------------------------"));
+        write(l, string'("-------------------------------------------------------"));
         writeline(f, l);
 
     end procedure print_header;
@@ -93,7 +93,7 @@ package body tracer_pack is
 
         rs1 := to_hex_string(r1);
         rs2 := to_hex_string(r2);
-        write(l, string'(parse_mnemonic(cmd) & " | " & rs1(6 to 8) & " | ") & rs2(1 to 3) & " | " & int_to_hex(imm, 5) & " | ");
+        write(l, string'(parse_mnemonic(cmd) & " | " & rs1 & " | ") & rs2 & " | " & int_to_hex(imm, 5) & " | ");
 
     end procedure print_cmd;
 
@@ -108,7 +108,7 @@ package body tracer_pack is
     begin
 
         rd1 := to_hex_string(rd);
-        write(l, string'(rd1(6 to 8) & " "));
+        write(l, string'(rd1 & " "));
         writeline(f, l);
 
     end procedure print_result;

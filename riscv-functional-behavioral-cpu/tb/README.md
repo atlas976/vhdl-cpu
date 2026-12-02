@@ -3,6 +3,11 @@
 Run everything with `python3 ../run_tb_tests.py` from the repo root
 (or `python3 run_tb_tests.py`). Expected RD values below are 32-bit hex.
 
+Simulator alternative: `python3 run_tb_tests_vivado.py` runs the same
+tests with the Vivado simulator (xvhdl/xelab/xsim batch flow, needs the
+Vivado `bin` directory on PATH). Both runners share the same expected
+trace tables, so a test means the same thing either way.
+
 ## alu/ — arithmetic and logic
 
 `test_alu.asm` — wrap-around edges and bit patterns:
@@ -24,6 +29,14 @@ Run everything with `python3 ../run_tb_tests.py` from the repo root
 `test_registers.asm` — register file edges: highest index x31/x30
 (x29 = 0000003D = 31+30, x28 = 00000000), x00 as source operand
 (x02 = 00000007, x03 = 00000001).
+
+`test_reg_names.asm` — all register names: every register is written via its
+ABI alias (zero, ra, sp, gp, tp, t0-t2, s0, s1, a0-a7, s2-s11, t3-t6) with its
+own index as value, then read back via its numeric name (x00-x31), plus a
+read back via the second x08 alias fp. Proves both name tables map to the
+same register and that all 65 spellings parse. Register tokens are 4 chars
+wide in the file (padded with spaces, e.g. `ra   `, `s10  `, `x05  `),
+per the 4-character token read in mem_pack.
 
 ## alu_imm/ — immediate ALU ops (12-bit immediate edges)
 
@@ -152,6 +165,11 @@ PC 0000 -> 0008 -> 0004 (EBREAK); link x01 = 00000004.
 `test_jalr_neg.asm`: JALR with negative immediate: x01 = 16, imm = -8
 -> PC = 0008 (EBREAK), link x02 = 00000008.
 
+`test_x0_hardwired.asm`: writes to x0 are discarded (hardwired zero):
+ADDI x00 with value 1 still leaves x0 = 0, JAL x00 stores no link
+(link discarded, RD column stays 00000000), jump to 000C (EBREAK) taken;
+ADDI x01 at 0008 is skipped and must not appear in the trace.
+
 `test_jalr_odd_imm.asm`: JALR with odd immediate: x01 = 0, imm = 17
 -> target 17 with LSB cleared -> PC = 0010 (EBREAK), link x02 = 00000008.
 
@@ -196,8 +214,8 @@ the exact assert message.
 `test_program.asm`: full program from the lab course. Trace-checked:
 BNE at 0078 taken (x01=5 != x02=0), BGEU at 0088 taken, so BLT/BGE/JAL/
 JALR at 007C/0080/008C/0090 are skipped (UNEXPECT); ends ADDI 0094,
-EBREAK 0098. (trace format: PC | Cmd | R1 | R2 | Imm | RD; only the low
-12 bits of RD/R1 and top 12 bits of R2 are printed.)
+EBREAK 0098. (trace format: PC | Cmd | R1 | R2 | Imm | RD; R1/R2/RD are
+full 32-bit hex values, stores print the stored value in the RD column.)
 
 `test_sort.asm`: nested-loop bubble sort of 4 descending VALs (4,3,2,1)
 into ascending order. Uses LUI addressing, ADD/SLLI pointer math,
