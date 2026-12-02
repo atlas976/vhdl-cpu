@@ -1,5 +1,5 @@
 @00000
-ADDI  zero zero #00000
+ADDI  zero zero #00001
 ADDI  ra   zero #00001
 ADDI  sp   zero #00002
 ADDI  gp   zero #00003

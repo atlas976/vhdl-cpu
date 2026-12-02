@@ -36,7 +36,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 from run_tb_tests import (                                    # noqa: E402
     BASE, RISCV, TB, TRACE, SOURCES,
-    EXPECT_FAIL, check_trace, dump_trace, set_init_file,
+    EXPECT_FAIL, ABORT_MSG, check_trace, dump_trace, set_init_file,
 )
 
 # --------------------------------------------------------------------------
@@ -49,9 +49,9 @@ def find_tool(name):
         return exe
     xv = os.environ.get("XILINX_VIVADO")          # set by settings64.sh
     if xv:
-        cand = pathlib.Path(xv) / "bin" / name
-        if cand.exists():
-            return str(cand)
+        # shutil.which resolves .bat/.exe via PATHEXT on Windows, so this
+        # picks the right launcher instead of the Unix xvhdl shell script
+        return shutil.which(name, path=str(pathlib.Path(xv) / "bin"))
     return None
 
 
@@ -59,9 +59,10 @@ XVHDL = find_tool("xvhdl")
 XELAB = find_tool("xelab")
 XSIM  = find_tool("xsim")
 
-# xelab top unit: entity(architecture) in src/RISCV.vhd. Override with the
-# XELAB_TOP env var if your Vivado version needs a different spelling.
-TOP  = os.environ.get("XELAB_TOP", "riscv(functional)")
+# xelab top unit: entity(architecture) in src/RISCV.vhd. Plain "riscv" works
+# (single architecture) and is safe with the .bat argument parsing on
+# Windows; override with the XELAB_TOP env var if needed.
+TOP  = os.environ.get("XELAB_TOP", "riscv")
 SNAP = "riscv_sim"
 
 TIMEOUT_COMPILE_S = 600        # xvhdl
@@ -69,16 +70,18 @@ TIMEOUT_ELAB_S    = 600        # xelab
 TIMEOUT_RUN_S     = 180        # xsim
 
 # artifacts the Vivado tools leave in the repo root
-ARTIFACT_DIR   = BASE / "xsim.dir"
-ARTIFACT_GLOBS = ["*.wdb", "xvhdl.jou", "xvhdl.log",
-                  "xelab.jou", "xelab.log", "xsim.jou", "xsim.log"]
+ARTIFACT_DIRS  = [BASE / "xsim.dir", BASE / ".Xil"]
+ARTIFACT_GLOBS = ["*.wdb", "*.pb", "xvhdl.jou", "xvhdl.log",
+                  "xelab.jou", "xelab.log", "xsim.jou", "xsim.log",
+                  "webtalk.jou", "webtalk.log"]
 
 
 def run_step(cmd, timeout):
     """Run one Vivado CLI step in the repo root. Returns (rc, output)."""
     try:
         proc = subprocess.run(
-            cmd, cwd=BASE, timeout=timeout, capture_output=True, text=True
+            cmd, cwd=BASE, timeout=timeout, capture_output=True, text=True,
+            errors="replace",
         )
         return proc.returncode, proc.stdout + proc.stderr
     except subprocess.TimeoutExpired:
@@ -86,8 +89,9 @@ def run_step(cmd, timeout):
 
 
 def wipe_vivado_artifacts():
-    if ARTIFACT_DIR.is_dir():
-        shutil.rmtree(ARTIFACT_DIR)
+    for d in ARTIFACT_DIRS:
+        if d.is_dir():
+            shutil.rmtree(d)
     for pat in ARTIFACT_GLOBS:
         for f in BASE.glob(pat):
             f.unlink()
@@ -103,7 +107,10 @@ def run_one(asm_path):
     # stale trace from the previous test must not leak into this one
     TRACE.unlink(missing_ok=True)
 
-    rc, out = run_step([XVHDL] + [str(s) for s in SOURCES], TIMEOUT_COMPILE_S)
+    # --2008 is required: the sources use VHDL-2008 (to_hex_string,
+    # to_binary_string); xvhdl would otherwise default to VHDL-1993
+    rc, out = run_step([XVHDL, "--2008"] + [str(s) for s in SOURCES],
+                       TIMEOUT_COMPILE_S)
     if rc != 0 or rc is None:
         return rc, out, "compile (xvhdl)"
 
@@ -128,7 +135,7 @@ def main() -> int:
         print(f"No .asm files found in {TB}")
         return 1
 
-    original = RISCV.read_text()
+    original = RISCV.read_text(encoding="utf-8")
     results = []
 
     try:
@@ -144,17 +151,27 @@ def main() -> int:
                 missing = check_trace(rel)
 
             # a `severity failure` report also shows up as 'Failure' in the
-            # xsim console even if the exit code could not be relied on
-            aborted = rc is not None and (
-                rc != 0 or re.search(r"failure", out, re.IGNORECASE)
+            # xsim console even if the exit code could not be relied on;
+            # but only a failure during simulation counts as the intended
+            # abort - compile/elaborate errors must fail the test
+            sim = stage == "simulate (xsim)"
+            aborted = rc is not None and sim and (
+                rc != 0 or re.search(r"(?im)^\s*(Failure|ERROR|FATAL)", out)
             )
 
             if rc is None:                                    # timeout
                 status = "FAIL"
             elif aborted and expected_fail:
-                status = "PASS (expected abort)"
+                pat = ABORT_MSG.get(rel)
+                if pat is None or re.search(pat, out, re.IGNORECASE):
+                    status = "PASS (expected abort)"
+                else:
+                    status = "FAIL (aborted for wrong reason)"
             elif aborted:
                 status = f"FAIL (aborted in {stage})"
+            elif rc is not None and rc != 0:
+                # compile/elaborate error: always a fail, never an "abort"
+                status = f"FAIL (error in {stage})"
             elif expected_fail:
                 status = "FAIL (should have aborted!)"
             elif missing:
@@ -176,8 +193,9 @@ def main() -> int:
             if expected_fail and aborted:
                 print("    " + tail.replace("\n", "\n    "))
     finally:
-        RISCV.write_text(original)
+        RISCV.write_text(original, encoding="utf-8", newline="\n")
         wipe_vivado_artifacts()
+        TRACE.unlink(missing_ok=True)
         print(f"\n(Restored original {RISCV.name}, removed Vivado artifacts)")
 
     print("\n================ SUMMARY ================")

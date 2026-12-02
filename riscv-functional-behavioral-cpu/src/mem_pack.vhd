@@ -82,6 +82,7 @@ package body mem_pack is
         variable mnemonic     : mnemonic_type;
         variable mnemonic_set : boolean;
         variable v            : string(1 to 50);
+        variable a            : natural   := 0;
 
     begin
 
@@ -111,12 +112,15 @@ package body mem_pack is
                             read(l, v(1 to 5), success); assert success
                                 report "Reading line failed , probably wrong format"
                                 severity failure;
-                            i := hex_val(v(1 to 5));
-                            if (i >= 2 ** MemoryAddrSize) then
+                            a := hex_val(v(1 to 5));
+                            if (a >= 2 ** MemoryAddrSize) then
                                 assert FALSE
-                                    report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned((2 ** AddrWidth), RegDataSize)))
+                                    report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned(((2 ** AddrWidth) - 1), RegDataSize)))
                                     severity failure;
+                            elsif (a <= (2 ** AddrWidth) / 2) then
+                                constants := false;
                             end if;
+                            i := a;
                             next line_loop;
                         elsif (v(1) = 'V') then
                             read(l, v(2 to 5), success); assert success
@@ -126,7 +130,7 @@ package body mem_pack is
                                 read(l, v(1 to 8), success); assert success
                                     report "Reading line failed , probably wrong format"
                                     severity failure;
-                                mem(i) := bit_vector(to_unsigned(hex_val(v(1 to 8)), RegDataSize));
+                                mem(i) := bit_vector(to_unsigned(hex_val(v(1 to 4)), RegDataSize / 2)) & bit_vector(to_unsigned(hex_val(v(5 to 8)), RegDataSize / 2));
                             else
                                 assert FALSE
                                     report "Wrong sementic for VAL in assembler file"
@@ -144,14 +148,15 @@ package body mem_pack is
                             read(l, v(1 to 5), success); assert success
                                 report "Reading line failed , probably wrong format"
                                 severity failure;
-                            i := hex_val(v(1 to 5));
-                            if (i > (2 ** AddrWidth) / 2) then
-                                constants := true;
-                            elsif (i >= 2 ** MemoryAddrSize) then
+                            a := hex_val(v(1 to 5));
+                            if (a >= 2 ** MemoryAddrSize) then
                                 assert FALSE
-                                    report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned((2 ** AddrWidth), RegDataSize)))
+                                    report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned(((2 ** AddrWidth) - 1), RegDataSize)))
                                     severity failure;
+                            elsif (a > (2 ** AddrWidth) / 2) then
+                                constants := true;
                             end if;
+                            i := a;
                             next line_loop;
                         elsif (v(1) = '#') then
                             read(l, v(1 to 5), success); assert success

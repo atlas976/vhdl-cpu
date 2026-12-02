@@ -372,6 +372,12 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
+
         case mem_addr mod INSTR_BYTES is
 
             when 0 =>
@@ -414,6 +420,12 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
+
         case mem_addr mod INSTR_BYTES is
 
             when 0 =>
@@ -448,6 +460,12 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
+
         case mem_addr mod INSTR_BYTES is
 
             when 0 =>
@@ -477,6 +495,12 @@ package body inst_execute_pack is
     begin
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
+
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
 
         case mem_addr mod INSTR_BYTES is
 
@@ -520,6 +544,12 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
+
         case mem_addr mod INSTR_BYTES is
 
             when 0 =>
@@ -555,6 +585,12 @@ package body inst_execute_pack is
     begin
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
+
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
 
         case mem_addr mod INSTR_BYTES is
 
@@ -598,6 +634,12 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
+
         case mem_addr mod INSTR_BYTES is
 
             when 0 =>
@@ -631,6 +673,12 @@ package body inst_execute_pack is
     begin
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
+
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
 
         case mem_addr mod INSTR_BYTES is
 
@@ -788,7 +836,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(to_signed(to_integer(signed(reg(idx(rs1)))) + imm, RegDataSize)));
+        write_reg(reg, rd, bit_vector(unsigned(reg(idx(rs1))) + unsigned(to_signed(imm, RegDataSize))));
 
     end procedure exec_addi;
 
@@ -1046,9 +1094,21 @@ package body inst_execute_pack is
         reg      : inout reg_file_type
     ) is
 
+        variable pc_temp : unsigned(RegDataSize - 1 downto 0);
+
     begin
 
-        pc := ((to_integer(unsigned(reg(idx(rs1)))) + imm) / 2) * 2;
+        pc_temp    := unsigned(reg(idx(rs1))) + unsigned(to_signed(imm, RegDataSize));
+        pc_temp(0) := '0';
+
+        if (pc_temp >= 2 ** AddrSize) then
+            assert FALSE
+                report "JALR target out of range"
+                severity failure;
+        end if;
+
+        pc := to_integer(pc_temp(AddrSize - 1 downto 0));
+
         write_reg(reg, rd, bit_vector(to_signed(instr_pc + INSTR_BYTES, RegDataSize)));
 
     end procedure exec_jalr;

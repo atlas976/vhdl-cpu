@@ -31,10 +31,11 @@ trace tables, so a test means the same thing either way.
 (x02 = 00000007, x03 = 00000001).
 
 `test_reg_names.asm` — all register names: every register is written via its
-ABI alias (zero, ra, sp, gp, tp, t0-t2, s0, s1, a0-a7, s2-s11, t3-t6) with its
-own index as value, then read back via its numeric name (x00-x31), plus a
-read back via the second x08 alias fp. Proves both name tables map to the
-same register and that all 65 spellings parse. Register tokens are 4 chars
+ABI alias (zero, ra, sp, gp, tp, t0-t2, s0, s1, a0-a7, s2-s11, t3-t6) with
+its own index as value, then read back via its numeric name (x00-x31), plus
+a read back via the second x08 alias fp. zero is written with #00001 so the
+readback also proves x0 stays hardwired at 0. Proves both name tables map
+to the same register and that all 65 spellings parse. Register tokens are 4 chars
 wide in the file (padded with spaces, e.g. `ra   `, `s10  `, `x05  `),
 per the 4-character token read in mem_pack.
 
@@ -49,6 +50,15 @@ All lines are trace-checked in run_tb_tests.py.
 x04=1 (-1<0), x05=0 (-1<-1 false), x06=1 (INT_MIN<0), x07=1 (INT_MIN<-1),
 x08=0 (0<-1 false). All lines are trace-checked.
 
+`test_logical_imm.asm`: XORI/ORI/ANDI with NEGATIVE 12-bit immediates
+(#FFFFF, #FF800) sign-extend before the bitwise op: x02=0 (FF^FF),
+x03=FFFFFFFF, x04=FFFFF800, x05=FFFFFFFF, x06=0, x07=FFFFF800.
+
+`test_addi_overflow.asm` (regression): ADDI wraps mod 2**32 like
+hardware: LUI #80000 builds INT_MIN, ADDI -1 -> INT_MAX, then
+INT_MAX+1 = 80000000 and 80000000-1 = 7FFFFFFF. Crashes on
+exec_addi until the integer addition is replaced by unsigned addition.
+
 ## shifts/ — all six shifts
 
 `test_shifts.asm` (x01 = FFFFFFF0, x02 = 31):
@@ -62,7 +72,7 @@ x08=0 (0<-1 false). All lines are trace-checked.
 | SLLI x07 x07 #0001F (1 << 31) | x07 = 80000000 |
 | SRAI x08 x07 #0001F | x08 = FFFFFFFF |
 | SRLI x09 x07 #0001F | x09 = 00000001 |
-| SLL x10 x01 x02 | x10 = 80000000 |
+| SLL x10 x01 x02 | x10 = 00000000 (every set bit is shifted out: 0xF0 << 31 = 0) |
 | SLLI x11 x01 #00000 (shift 0) | x11 = FFFFFFF0 |
 | SRLI x12 x07 #00000 | x12 = 80000000 |
 | SRAI x13 x07 #00000 | x13 = 80000000 |
@@ -77,6 +87,10 @@ SLL by 32: x06 = 000000FF; SRA by 32: x07 = 000000FF.
 x02=1, x03=0, x04=0, x05=1, x06=1, x07=1 (SLTIU compares against
 sign-extended imm as unsigned), x08=000007FF (max positive imm),
 x09=0 (2047 < -1 is false), x10=1 (unsigned), x11=0, x12=0.
+
+`test_sltiu.asm`: the SLTIU truth table — x03=0 (-1 <u -1 false),
+x04=0 (MAX <u 1 false), x05=0 (0 <u 0), x06=1 (0 <u 1), x07=0
+(MAX <u 2047), x08=1 (0 <u -1 unsigned = MAX).
 
 ## memory/ — loads/stores with VAL data at 0xF000
 
@@ -103,18 +117,41 @@ count as 0.
 `test_imm_range.asm` — extreme encodable load offsets (I-imm is 12-bit
 signed, so the max aligned positive offset is +2044): AUIPC 0xE000 +
 2044 = 0xE7FC (word 039FF), LUI 0xF000 - 2048 = 0xE800 (word 03A00).
-Both LW load 00ABCDEF: x02 = x04 = 00ABCDEF.
+The two words hold DISTINCT constants (00ABCDE1 / 00ABCDE2), so aliasing
+of the two loads cannot go unnoticed: x02 = 00ABCDE1, x04 = 00ABCDE2.
 
 `test_negative_half.asm` — negative upper half via SW (not buildable with
 VAL): store 80000000, then LH at +2 = FFFF8000, LHU = 00008000,
 LB at +3 = FFFFFF80, LBU = 00000080.
 
-`test_lanes.asm` — every byte/half lane: SB then LB/LBU at +1/+2/+3
-(LB of 0xAB = FFFFFFAB), SH at +2 then LH/LHU (= 000000AB), SW then LW
-at +4, LB at +5 of the stored word (= 0). VAL word at 0xF000 is 0.
+`test_lanes.asm` — byte-lane isolation: three DISTINCT bytes (0x11,
+0x22, 0x33) are SB'd into lanes +1/+2/+3 of a zero word, then LW at +0
+reads 33221100, proving every lane landed in the right byte and no
+neighbor was clobbered. LBU/LB read each lane back individually, then SB
+into lane 0 and LW again (33221111). VAL word at 0xF000 is 0.
 
 `test_neg_out_of_range.asm` (in EXPECT_FAIL) — LW at 0xFFFFF000
 (= -4096 signed) indexes memory out of range -> abort.
+
+`test_store_trunc.asm` — SB/SH only store the low 8/16 bits of rs2:
+rs2 = 00123456, SB -> byte 56 at +0, SH -> 3456 at +2, LW reads
+34560056; LBU at +1 = 00 proves the neighbors were untouched.
+
+`test_addr_wrap.asm` (regression) — effective address wraps mod 2**32:
+x01 = 0xFFFFFFFF + imm 1 -> byte address 0 -> LW re-reads the first
+instruction word (FFF00093). Requires the address computation in
+unsigned; integer arithmetic traps on it.
+
+`test_val_msb.asm` (regression) — VAL with the MSB set: #80000000 and
+#FFFFFFFF must parse and load back exactly. Crashes in hex_val until
+VAL is parsed in two 4-digit halves.
+
+`test_neg_load_out_of_range.asm` (in EXPECT_FAIL) — AUIPC 0x00010000
+(one past the last byte) + LW -> "Memory address out of range" abort.
+`test_neg_addr_negative.asm` (in EXPECT_FAIL) — LB at 0xFFFFFFFF + 0 =
+-1 -> same abort. This is the regression marker for the negative-address
+bug: without the load/store bounds check it aliases word 0 and FAILS
+("should have aborted").
 
 ## upper/ — LUI and AUIPC
 
@@ -122,7 +159,7 @@ at +4, LB at +5 of the stored word (= 0). VAL word at 0xF000 is 0.
 
 | Instruction | Expected RD |
 |---|---|
-| LUI x01 #7FFF0 (max positive field) | x01 = 7FFF0000 |
+| LUI x01 #7FFFF (max positive field) | x01 = 7FFFF000 |
 | LUI x02 #FFFFF (-1) | x02 = FFFFF000 |
 | LUI x03 #00001 | x03 = 00001000 |
 | AUIPC x04 #00001 (at pc 0x0C) | x04 = 0000100C |
@@ -133,6 +170,11 @@ PC: 0000 0004 0008 000C 0010 -> 1000 1004 (EBREAK at word 1024, @00400).
 ## branches/
 
 `test_branches.asm`: PC 0000 0004 0014 0018 001C 0020 0024 0034 0038 003C 0048 004C 0054.
+
+`test_branch_taken.asm`: the two branch paths no other test covers:
+BGE with -1 >=s 1 is NOT taken (falls through to 000C), BLTU with
+1 <u 0xFFFFFFFF IS taken (0010 -> 001C); the ADDIs at 0014/0018 are
+skipped (UNEXPECT).
 
 `test_branch_loop.asm`: backward BNE loop, 3 iterations.
 Final x01 = 00000000, x02 = 00000003; PC ends 0000 0004 0008 000C 0010 0008 ... 0014.
@@ -157,13 +199,19 @@ PC 0000 0004 -> 0010 (EBREAK); link x02 = 00000008; x03/x04 skipped.
 `test_call_ret.asm`: JAL + JALR as call/return pair:
 PC 0000 -> 0008 -> 0004 (EBREAK); link x01 = 00000004.
 
-`test_jal.asm`: JAL forward/backward, JALR with register target.
+`test_jal.asm`: LB reads byte 0x13 out of the NOP word (von-Neumann
+self-read), then JAL forward skips an EBREAK at 000C and lands at 0010,
+and JAL backward (imm -4) returns onto that same EBREAK. Links
+x01 = 0000000C, x02 = 00000014. A broken forward JAL ends the trace
+early (missing 0010 line); a broken backward JAL runs into the zero
+word and aborts with "Illegal opcode".
 
 `test_jalr_lsb.asm`: JALR to odd address 17 -> LSB cleared -> PC = 0010
 (EBREAK), link x02 = 00000008; x03/x04 are skipped (never appear in trace).
 
-`test_jalr_neg.asm`: JALR with negative immediate: x01 = 16, imm = -8
--> PC = 0008 (EBREAK), link x02 = 00000008.
+`test_jalr_neg.asm`: JALR with negative immediate: x01 = 24, imm = -8
+-> PC = 0010 (EBREAK), skipping the ADDIs at 0008/000C (UNEXPECT);
+link x02 = 00000008.
 
 `test_x0_hardwired.asm`: writes to x0 are discarded (hardwired zero):
 ADDI x00 with value 1 still leaves x0 = 0, JAL x00 stores no link
@@ -173,13 +221,26 @@ ADDI x01 at 0008 is skipped and must not appear in the trace.
 `test_jalr_odd_imm.asm`: JALR with odd immediate: x01 = 0, imm = 17
 -> target 17 with LSB cleared -> PC = 0010 (EBREAK), link x02 = 00000008.
 
+`test_jalr_bit31.asm` (regression): JALR with bit 31 set in rs1:
+LUI #FFFF0 -> 0xFFFF0000, ORI #00FFC (decodes as -4, 12-bit sign
+extension) -> 0xFFFFFFFC; target 0xFFFFFFFC + imm 20 wraps mod 2**32
+-> 0x0010 (EBREAK), link x03 = 0000000C; ADDI at 000C skipped
+(UNEXPECT). Needs the unsigned target computation in exec_jalr, and
+the "JALR target out of range" assert must evaluate the wrapped
+target (0x10 passes, an unwrapped 0x100000010 would wrongly abort).
+
+`test_x0_writes.asm`: x0 is hardwired zero for every writer, not just
+ADDI/JAL: LUI, AUIPC, ADD, LW and JALR all write x0 and every RD column
+stays 00000000; the JALR at 001C still jumps to 0024 (link discarded,
+EBREAK at 0020 skipped, UNEXPECT).
+
 `test_jal_backward.asm`: backward JAL: JAL x01 #+12 to 000C, then
 JAL x02 #-8 back to 0004 (EBREAK). Links x01 = 00000004, x02 = 00000010.
 
 `test_jalr_rd_rs1.asm`: JALR with rd = rs1. RV32I requires the target to
 be computed from the OLD rs1 (x01 = 16 -> PC = 0010, link x01 = 00000008).
-NOTE: exec_jalr currently writes rd before reading rs1, so the CPU lands
-on 0008 instead — this test exposes that bug and fails until fixed.
+exec_jalr reads rs1 before writing rd, so the CPU lands on 0010 as
+required; a regression would land on 0008 instead.
 
 ## address_space/ — parser and addressing
 
@@ -190,7 +251,10 @@ on 0008 instead — this test exposes that bug and fails until fixed.
 `test_addr_lastword.asm`: instant EBREAK; VAL at word 16383 in wave.
 `test_addr_negative.asm`: instruction past boundary -> abort at init.
 `test_addr_out_of_range.asm` (in EXPECT_FAIL): @04000 (word 16384, past
-the 16384-word memory) -> "Address out of range" abort at init.
+the 16384-word memory) -> abort "Address out of range for Address Space
+up to 00004000". Requires the mem_pack fix that reads @ addresses into
+a natural temp before assigning them to addr_type (otherwise the parser
+dies with a raw subtype constraint violation before the assert can run).
 
 ## negative/ — expected aborts (PASS = controlled failure)
 
@@ -198,16 +262,25 @@ the 16384-word memory) -> "Address out of range" abort at init.
 |---|---|
 | test_neg_misaligned_lw.asm | "Memory access has to be aligned!" (addr 1) |
 | test_neg_misaligned_sh.asm | "Memory access has to be aligned!" (addr 3) |
+| test_neg_misaligned_lh.asm | "Memory access has to be aligned!" (addr 1) |
+| test_neg_misaligned_lhu.asm | "Memory access has to be aligned!" (addr 3) |
+| test_neg_misaligned_sw.asm | "Memory access has to be aligned!" (addr 3) |
 | test_neg_illegal_opcode.asm | "Illegal opcode" (word 0 is zero) |
+| test_neg_illegal_load_funct3.asm | "Illegal LOAD funct3" (self-modified word 7083) |
+| test_neg_illegal_add_funct7.asm | "Illegal ADD/SUB funct7" (self-modified word 01000033) |
+| test_neg_illegal_system.asm | "Illegal SYSTEM instruction" (ECALL 73 via SW) |
 | test_neg_unknown_mnemonic.asm | "Incorrect instruction name" (FOO) |
-| test_neg_nop.asm | "Incorrect instruction name" (NOP case missing in to_mem_entry) |
-| test_neg_val_in_instr.asm | "Incorrect instruction name" (VAL in instruction zone) |
+| test_neg_nop.asm | "Reading line failed" (NOP is 3 chars, fails the fixed-width token read before any mnemonic check — NOP is not a valid mnemonic either way) |
+| test_neg_val_in_instr.asm | "Invalid register name: BCDE" (VAL in instruction zone: "VAL #A" parses as mnemonic, remainder as register token) |
 | test_addr_negative.asm (in address_space/) | "Only VAL can be used..." |
-| address_space/test_addr_out_of_range.asm | "Address out of range..." (@04000) |
-| memory/test_neg_out_of_range.asm | index out of range (LW at 0xFFFFF000) |
+| address_space/test_addr_out_of_range.asm | "Address out of range..." (@04000 = word 16384; needs the mem_pack natural-temp fix, else raw subtype crash) |
+| memory/test_neg_out_of_range.asm | "Memory address out of range" (LW at 0xFFFFF000 = -4096) |
+| memory/test_neg_load_out_of_range.asm | "Memory address out of range" (byte 0x10000) |
+| memory/test_neg_addr_negative.asm | "Memory address out of range" (LB at -1) |
 
-Note: EXPECT_FAIL tests are only checked for a non-zero exit code, not for
-the exact assert message.
+Note: EXPECT_FAIL tests PASS only when the abort output contains the
+expected failure message from ABORT_MSG in run_tb_tests.py. There are no
+exempt raw-crash cases anymore: every abort is message-checked.
 
 ## integration/
 
