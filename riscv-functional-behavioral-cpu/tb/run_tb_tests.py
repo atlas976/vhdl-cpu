@@ -58,6 +58,7 @@ EXPECT_FAIL = {
     "negative/test_neg_illegal_load_funct3.asm",
     "negative/test_neg_illegal_add_funct7.asm",
     "negative/test_neg_illegal_system.asm",
+    "negative/test_neg_imm_out_of_range.asm",
 }
 
 # An expected abort only counts as PASS when the simulator output also
@@ -84,6 +85,7 @@ ABORT_MSG = {
     "negative/test_neg_illegal_load_funct3.asm": "Illegal LOAD funct3",
     "negative/test_neg_illegal_add_funct7.asm":  "Illegal ADD/SUB funct7",
     "negative/test_neg_illegal_system.asm":     "Illegal SYSTEM instruction",
+    "negative/test_neg_imm_out_of_range.asm":   "out of range for I-Type instruction",
 }
 
 # Expected trace.txt lines per test (regex, MULTILINE). Plain strings must

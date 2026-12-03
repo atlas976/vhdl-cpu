@@ -226,8 +226,9 @@ ADDI x01 at 0008 is skipped and must not appear in the trace.
 -> target 17 with LSB cleared -> PC = 0010 (EBREAK), link x02 = 00000008.
 
 `test_jalr_bit31.asm` (regression): JALR with bit 31 set in rs1:
-LUI #FFFF0 -> 0xFFFF0000, ORI #00FFC (decodes as -4, 12-bit sign
-extension) -> 0xFFFFFFFC; target 0xFFFFFFFC + imm 20 wraps mod 2**32
+LUI #FFFF0 -> 0xFFFF0000, ORI #FFFFC (to_imm: 20-bit two's complement
+= -4, encodes the 12-bit pattern 0xFFC, decodes back to -4) ->
+0xFFFFFFFC; target 0xFFFFFFFC + imm 20 wraps mod 2**32
 -> 0x0010 (EBREAK), link x03 = 0000000C; ADDI at 000C skipped
 (UNEXPECT). Needs the unsigned target computation in exec_jalr, and
 the "JALR target out of range" assert must evaluate the wrapped
@@ -273,6 +274,7 @@ dies with a raw subtype constraint violation before the assert can run).
 | test_neg_illegal_load_funct3.asm | "Illegal LOAD funct3" (self-modified word 7083) |
 | test_neg_illegal_add_funct7.asm | "Illegal ADD/SUB funct7" (self-modified word 01000033) |
 | test_neg_illegal_system.asm | "Illegal SYSTEM instruction" (ECALL 73 via SW) |
+| test_neg_imm_out_of_range.asm | "Integer 4092 out of range for I-Type instruction (must be -2048 to 2047)" (ORI #00FFC: to_imm is 20-bit -> +4092, beyond imm_i_type; before the to_mem_entry range asserts this was a raw subtype crash at the ori_code call) |
 | test_neg_unknown_mnemonic.asm | "Incorrect instruction name" (FOO) |
 | test_neg_nop.asm | "Reading line failed" (NOP is 3 chars, fails the fixed-width token read before any mnemonic check — NOP is not a valid mnemonic either way) |
 | test_neg_val_in_instr.asm | "Invalid register name: BCDE" (VAL in instruction zone: "VAL #A" parses as mnemonic, remainder as register token) |
