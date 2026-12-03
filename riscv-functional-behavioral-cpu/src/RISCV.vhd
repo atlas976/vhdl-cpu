@@ -62,7 +62,7 @@ begin
 
             instr  := Memory(pc / INSTR_BYTES);
             op     := Instr(6 downto 0);
-            write(l, string'(to_binary_string(op)));
+            write(l, op);
             writeline(output, l);
             rd     := Instr(11 downto 7);
             rs1    := Instr(19 downto 15);

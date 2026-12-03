@@ -79,6 +79,26 @@ package body tracer_pack is
 
     end procedure print_pc;
 
+    function word_to_hex (
+        value : BusDataType
+    ) return string is
+
+        variable result   : string(1 to BusDataSize / 4);
+        variable high_bit : natural;
+
+    begin
+
+        for i in result'range loop
+
+            high_bit       := value'left - 4 * (i - 1);
+            result(i to i) := int_to_hex(to_integer(unsigned(value(high_bit downto high_bit - 3))), 1);
+
+        end loop;
+
+        return result;
+
+    end function word_to_hex;
+
     procedure print_cmd (
         l            : inout line;
         constant cmd : mnemonic_type;
@@ -87,13 +107,10 @@ package body tracer_pack is
         imm          : integer
     ) is
 
-        variable rs1, rs2 : string(1 to 8);
-
     begin
 
-        rs1 := to_hex_string(r1);
-        rs2 := to_hex_string(r2);
-        write(l, string'(parse_mnemonic(cmd) & " | " & rs1 & " | ") & rs2 & " | " & int_to_hex(imm, 5) & " | ");
+        write(l, string'(parse_mnemonic(cmd) & " | " & word_to_hex(r1) & " | " & word_to_hex(r2) & " | "));
+        write(l, string'(int_to_hex(imm, 5) & " | "));
 
     end procedure print_cmd;
 
@@ -103,12 +120,9 @@ package body tracer_pack is
         rd     : BusDataType
     ) is
 
-        variable rd1 : string(1 to 8);
-
     begin
 
-        rd1 := to_hex_string(rd);
-        write(l, string'(rd1 & " "));
+        write(l, string'(word_to_hex(rd) & " "));
         writeline(f, l);
 
     end procedure print_result;

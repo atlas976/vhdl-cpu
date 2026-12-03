@@ -98,7 +98,7 @@ package body mem_pack is
                 next word_loop when not success;
                 next word_loop when v(1) = ' ';
 
-                if (i > (2 ** AddrWidth) / 2) then
+                if (i > (2 ** MemoryAddrSize) / 2) then
                     constants := true;
                 else
                     constants := false;
@@ -115,9 +115,9 @@ package body mem_pack is
                             a := hex_val(v(1 to 5));
                             if (a >= 2 ** MemoryAddrSize) then
                                 assert FALSE
-                                    report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned(((2 ** AddrWidth) - 1), RegDataSize)))
+                                    report "Address out of range for Address Space up to " & integer'image(addr_type'high)
                                     severity failure;
-                            elsif (a <= (2 ** AddrWidth) / 2) then
+                            elsif (a <= (2 ** MemoryAddrSize) / 2) then
                                 constants := false;
                             end if;
                             i := a;
@@ -138,7 +138,7 @@ package body mem_pack is
                             end if;
                         else
                             assert FALSE
-                                report "Only VAL can be used for the address space past " & to_hex_string(bit_vector(to_unsigned((2 ** AddrWidth) / 2, RegDataSize)))
+                                report "Only VAL can be used for the address space past " & integer'image(2 ** MemoryAddrSize / 2)
                                 severity failure;
                         end if;
 
@@ -151,9 +151,9 @@ package body mem_pack is
                             a := hex_val(v(1 to 5));
                             if (a >= 2 ** MemoryAddrSize) then
                                 assert FALSE
-                                    report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned(((2 ** AddrWidth) - 1), RegDataSize)))
+                                    report "Address out of range for Address Space up to " & integer'image(addr_type'high)
                                     severity failure;
-                            elsif (a > (2 ** AddrWidth) / 2) then
+                            elsif (a > (2 ** MemoryAddrSize) / 2) then
                                 constants := true;
                             end if;
                             i := a;

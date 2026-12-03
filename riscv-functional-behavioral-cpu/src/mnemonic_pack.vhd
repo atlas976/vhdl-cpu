@@ -120,10 +120,14 @@ package body mnemonic_pack is
         constant s : in string
     ) return mnemonic_type is
 
-        constant len    : natural       := minimum(s'length, mnemonic_width);
+        variable len    : natural       := s'length;
         variable result : mnemonic_type := (others => ' ');
 
     begin
+
+        if (len > mnemonic_width) then
+            len := mnemonic_width;
+        end if;
 
         result(1 to len) := s(s'left to s'left + len - 1);
 

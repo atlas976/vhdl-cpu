@@ -1,12 +1,13 @@
 # Test Suite
 
-Run everything with `python3 ../run_tb_tests.py` from the repo root
-(or `python3 run_tb_tests.py`). Expected RD values below are 32-bit hex.
+From the repository root, run `python3 run_tb_tests.py` to use NVC.
+Expected RD values below are 32-bit hex.
 
-Simulator alternative: `python3 run_tb_tests_vivado.py` runs the same
-tests with the Vivado simulator (xvhdl/xelab/xsim batch flow, needs the
-Vivado `bin` directory on PATH). Both runners share the same expected
-trace tables, so a test means the same thing either way.
+On Windows, run `python run_tb_tests_vivado.py` (or `py -3 run_tb_tests_vivado.py`)
+from the repository root. The script finds Vivado's simulator tools on PATH,
+in registered Vivado installations, or in standard installation directories.
+To select a specific installation, set `XILINX_VIVADO` to the directory that
+contains its `bin` folder. Both runners use the same expected trace tables.
 
 ## alu/ — arithmetic and logic
 

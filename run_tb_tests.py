@@ -29,9 +29,9 @@ RISCV    = SRC / "RISCV.vhd"
 
 # Source files in analysis order (packages first, top level last).
 SOURCES = [
-    SRC / "temp" / "defs_pack_temp.vhd",
+    SRC / "defs_pack.vhd",
     SRC / "constants_pack.vhd",
-    SRC / "temp" / "mnemonic_pack_temp.vhd",
+    SRC / "mnemonic_pack.vhd",
     SRC / "inst_encoding_pack.vhd",
     SRC / "inst_execute_pack.vhd",
     SRC / "tracer_pack.vhd",
