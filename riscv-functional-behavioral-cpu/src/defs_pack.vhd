@@ -65,8 +65,6 @@ package defs_pack is
 
     subtype func7_type is bit_vector(6 downto 0);
 
-    subtype func12_type is bit_vector(11 downto 0);
-
     subtype shamt_type is bit_vector(4 downto 0);
 
     subtype shamt_type_int is natural range 0 to 31;
