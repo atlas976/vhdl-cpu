@@ -111,4 +111,11 @@ package defs_pack is
 
     subtype high_bit_type is natural range 0 to bus_data_size - 1;
 
+    ------------------------------------------------------------------------------
+    -- Mnemonic type
+    constant mnemonic_width : natural range 0 to 6 := 6;
+
+    subtype mnemonic_type is string(1 to mnemonic_width);
+
+
 end package defs_pack;
