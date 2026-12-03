@@ -117,5 +117,4 @@ package defs_pack is
 
     subtype mnemonic_type is string(1 to mnemonic_width);
 
-
 end package defs_pack;
