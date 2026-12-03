@@ -346,7 +346,7 @@ package body inst_execute_pack is
     procedure write_reg (
         reg  : inout reg_file_type;
         rd   : in reg_type;
-        valu : in BusDataType
+        valu : in bus_data_type
     ) is
     begin
 
@@ -372,7 +372,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -420,7 +420,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -460,7 +460,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -496,7 +496,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -544,7 +544,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -586,7 +586,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -634,7 +634,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -674,7 +674,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -836,7 +836,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(unsigned(reg(idx(rs1))) + unsigned(to_signed(imm, RegDataSize))));
+        write_reg(reg, rd, bit_vector(unsigned(reg(idx(rs1))) + unsigned(to_signed(imm, reg_data_size))));
 
     end procedure exec_addi;
 
@@ -864,7 +864,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        if (unsigned(reg(idx(rs1))) < unsigned(to_signed(imm, RegDataSize))) then
+        if (unsigned(reg(idx(rs1))) < unsigned(to_signed(imm, reg_data_size))) then
             write_reg(reg, rd, (0 => '1', others => '0'));
         else
             write_reg(reg, rd, (others => '0'));
@@ -880,7 +880,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) xor to_signed(imm, RegDataSize)));
+        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) xor to_signed(imm, reg_data_size)));
 
     end procedure exec_xori;
 
@@ -892,7 +892,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) or to_signed(imm, RegDataSize)));
+        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) or to_signed(imm, reg_data_size)));
 
     end procedure exec_ori;
 
@@ -904,7 +904,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) and to_signed(imm, RegDataSize)));
+        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) and to_signed(imm, reg_data_size)));
 
     end procedure exec_andi;
 
@@ -967,7 +967,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(to_unsigned(instr_pc, RegDataSize) + unsigned(imm)));
+        write_reg(reg, rd, bit_vector(to_unsigned(instr_pc, reg_data_size) + unsigned(imm)));
 
     end procedure exec_auipc;
 
@@ -1080,7 +1080,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(to_signed(pc, RegDataSize)));
+        write_reg(reg, rd, bit_vector(to_signed(pc, reg_data_size)));
         pc := instr_pc + imm;
 
     end procedure exec_jal;
@@ -1094,22 +1094,22 @@ package body inst_execute_pack is
         reg      : inout reg_file_type
     ) is
 
-        variable pc_temp : unsigned(RegDataSize - 1 downto 0);
+        variable pc_temp : unsigned(reg_data_size - 1 downto 0);
 
     begin
 
-        pc_temp    := unsigned(reg(idx(rs1))) + unsigned(to_signed(imm, RegDataSize));
+        pc_temp    := unsigned(reg(idx(rs1))) + unsigned(to_signed(imm, reg_data_size));
         pc_temp(0) := '0';
 
-        if (pc_temp >= 2 ** AddrSize) then
+        if (pc_temp >= 2 ** addr_size) then
             assert FALSE
                 report "JALR target out of range"
                 severity failure;
         end if;
 
-        pc := to_integer(pc_temp(AddrSize - 1 downto 0));
+        pc := to_integer(pc_temp(addr_size - 1 downto 0));
 
-        write_reg(reg, rd, bit_vector(to_signed(instr_pc + INSTR_BYTES, RegDataSize)));
+        write_reg(reg, rd, bit_vector(to_signed(instr_pc + INSTR_BYTES, reg_data_size)));
 
     end procedure exec_jalr;
 

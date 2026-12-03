@@ -33,15 +33,15 @@ package tracer_pack is
     procedure print_cmd (
         l            : inout line;
         constant cmd : mnemonic_type;
-        r1           : BusDataType;
-        r2           : BusDataType;
+        r1           : bus_data_type;
+        r2           : bus_data_type;
         imm          : integer
     );
 
     procedure print_result (
         l      : inout line;
         file f : text;
-        rd     : BusDataType
+        rd     : bus_data_type
     );
 
     function int_to_hex (
@@ -80,10 +80,10 @@ package body tracer_pack is
     end procedure print_pc;
 
     function word_to_hex (
-        value : BusDataType
+        value : bus_data_type
     ) return string is
 
-        variable result   : string(1 to BusDataSize / 4);
+        variable result   : string(1 to bus_data_size / 4);
         variable high_bit : natural;
 
     begin
@@ -102,8 +102,8 @@ package body tracer_pack is
     procedure print_cmd (
         l            : inout line;
         constant cmd : mnemonic_type;
-        r1           : BusDataType;
-        r2           : BusDataType;
+        r1           : bus_data_type;
+        r2           : bus_data_type;
         imm          : integer
     ) is
 
@@ -117,7 +117,7 @@ package body tracer_pack is
     procedure print_result (
         l      : inout line;
         file f : text;
-        rd     : BusDataType
+        rd     : bus_data_type
     ) is
 
     begin

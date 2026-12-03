@@ -75,7 +75,7 @@ package body mem_pack is
 
     begin
 
-        valid := bits'length = regaddrsize;
+        valid := bits'length = reg_addr_size;
 
         if (valid) then
             value := bits;
@@ -94,7 +94,7 @@ package body mem_pack is
         variable l            : line;
         variable mem          : mem_type;
         variable success      : boolean;
-        variable i            : addr_type := 0;
+        variable i            : addr_type_int := 0;
         variable imm          : integer;
         variable imm_set      : boolean;
         variable r1           : reg_type;
@@ -124,7 +124,7 @@ package body mem_pack is
                 next word_loop when not success;
                 next word_loop when v(1) = ' ';
 
-                if (i > (2 ** MemoryAddrSize) / 2) then
+                if (i > (2 ** memory_addr_size) / 2) then
                     constants := true;
                 else
                     constants := false;
@@ -139,12 +139,12 @@ package body mem_pack is
                                 report "Reading line failed , probably wrong format"
                                 severity failure;
                             a := hex_val(v(1 to 5));
-                            if (a >= 2 ** MemoryAddrSize) then
+                            if (a >= 2 ** memory_addr_size) then
                                 assert FALSE
-                                    report "Address out of range for Address Space up to " & integer'image(addr_type'high)
+                                    report "Address out of range for Address Space up to " & integer'image(addr_type_int'high)
                                     severity failure;
                                 return mem;
-                            elsif (a <= (2 ** MemoryAddrSize) / 2) then
+                            elsif (a <= (2 ** memory_addr_size) / 2) then
                                 constants := false;
                             end if;
                             i := a;
@@ -157,7 +157,7 @@ package body mem_pack is
                                 read(l, v(1 to 8), success); assert success
                                     report "Reading line failed , probably wrong format"
                                     severity failure;
-                                mem(i) := bit_vector(to_unsigned(hex_val(v(1 to 4)), RegDataSize / 2)) & bit_vector(to_unsigned(hex_val(v(5 to 8)), RegDataSize / 2));
+                                mem(i) := bit_vector(to_unsigned(hex_val(v(1 to 4)), reg_data_size / 2)) & bit_vector(to_unsigned(hex_val(v(5 to 8)), reg_data_size / 2));
                             else
                                 assert FALSE
                                     report "Wrong sementic for VAL in assembler file"
@@ -165,7 +165,7 @@ package body mem_pack is
                             end if;
                         else
                             assert FALSE
-                                report "Only VAL can be used for the address space past " & integer'image(2 ** MemoryAddrSize / 2)
+                                report "Only VAL can be used for the address space past " & integer'image(2 ** memory_addr_size / 2)
                                 severity failure;
                         end if;
 
@@ -176,12 +176,12 @@ package body mem_pack is
                                 report "Reading line failed , probably wrong format"
                                 severity failure;
                             a := hex_val(v(1 to 5));
-                            if (a >= 2 ** MemoryAddrSize) then
+                            if (a >= 2 ** memory_addr_size) then
                                 assert FALSE
-                                    report "Address out of range for Address Space up to " & integer'image(addr_type'high)
+                                    report "Address out of range for Address Space up to " & integer'image(addr_type_int'high)
                                     severity failure;
                                 return mem;
-                            elsif (a > (2 ** MemoryAddrSize) / 2) then
+                            elsif (a > (2 ** memory_addr_size) / 2) then
                                 constants := true;
                             end if;
                             i := a;
@@ -226,7 +226,7 @@ package body mem_pack is
 
             if (mnemonic_set) then
                 mem(i)       := to_mem_entry(mnemonic, r1, r2, r3, imm, mnemonic_set, r1_set, r2_set, r3_set, imm_set);
-                exit line_loop when i = 2 ** MemoryAddrSize - 1;
+                exit line_loop when i = 2 ** memory_addr_size - 1;
                 i            := i + 1;
                 r1_set       := FALSE;
                 r2_set       := FALSE;
@@ -234,7 +234,7 @@ package body mem_pack is
                 mnemonic_set := FALSE;
                 imm_set      := FALSE;
             elsif (constants) then
-                exit line_loop when i = 2 ** MemoryAddrSize - 1;
+                exit line_loop when i = 2 ** memory_addr_size - 1;
                 i := i + 1;
             end if;
 

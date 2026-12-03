@@ -33,50 +33,61 @@ begin
         --! !! add range later here
         file     f            : text open write_mode is "trace.txt";
         variable l            : line;
-        variable memory       : mem_type;
+        
+        variable memory       : mem_type := init_memory_empty;
         variable reg          : reg_file_type := (others => (others => '0'));
-        variable instr        : busdatatype   := (others => '0');
-        variable op           : optype        := (others => '0');
+        
+        variable instr        : instr_type   := (others => '0');
+        variable op           : op_type        := (others => '0');
+        
         variable rd           : reg_type      := (others => '0');
         variable rs1          : reg_type      := (others => '0');
         variable rs2          : reg_type      := (others => '0');
-        variable shamt        : reg_type      := (others => '0');
-        variable funct3       : func3type     := (others => '0');
-        variable funct7       : func7type     := (others => '0');
-        variable imm_i        : integer       := 0;
-        variable imm_s        : integer       := 0;
-        variable imm_b        : integer       := 0;
-        variable imm_j        : integer       := 0;
-        variable imm_u        : data_type     := (others => '0');
-        variable pc, instr_pc : natural       := 0;
+        
+        variable shamt        : shamt_type      := (others => '0');
+        variable funct3       : func3_type     := (others => '0');
+        variable funct7       : func7_type     := (others => '0');
+        
+        variable imm_i        : imm_i_type       := 0;
+        variable imm_s        : imm_s_type       := 0;
+        variable imm_b        : imm_b_type       := 0;
+        variable imm_j        : imm_j_type       := 0;
+        variable imm_u        : imm_u_type     := (others => '0');
+        
+        variable pc, instr_pc : pc_type       := 0;
+        
         variable execute      : boolean       := TRUE;
 
     begin
 
-        memory := init_memory("riscv-functional-behavioral-cpu/tb/test_.asm");
+        memory := init_memory("F:/vhdl-cpu/riscv-functional-behavioral-cpu/tb/alu/test_reg_names.asm");
         print_header(f => f);
 
         while execute loop
 
             -- Fetch: PC is a BYTE address, Memory has 32-bit words.
             instr_pc := pc;
-
             instr  := Memory(pc / INSTR_BYTES);
-            op     := Instr(6 downto 0);
-            write(l, op);
-            writeline(output, l);
-            rd     := Instr(11 downto 7);
-            rs1    := Instr(19 downto 15);
-            rs2    := Instr(24 downto 20);
-            funct3 := Instr(14 downto 12);
-            funct7 := Instr(31 downto 25);
+            
+            op     := Instr(op_range);
+            
+            rd     := Instr(rd_range);
+            rs1    := Instr(rs1_range);
+            rs2    := Instr(rs2_range);
+            
+            funct3 := Instr(func3_range);
+            funct7 := Instr(func7_range);
+            
             imm_i  := to_integer(signed(Instr(31 downto 20)));
             imm_s  := to_integer(signed(bit_vector'(Instr(31 downto 25) & Instr(11 downto 7))));
             imm_b  := to_integer(signed(Instr(31) & Instr(7) & Instr(30 downto 25) & Instr(11 downto 8) & '0'));
             imm_u  := Instr(31 downto 12) & x"000";
             imm_j  := to_integer(signed(Instr(31) & Instr(19 downto 12) & Instr(20) & Instr(30 downto 21) & '0'));
-            shamt  := Instr(24 downto 20);
+            
+            shamt  := Instr(shamt_range);
+            
             print_pc(l => l, pc => pc);
+            
             pc     := pc + INSTR_BYTES;
 
             -- Decode and execute
