@@ -300,7 +300,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
                             report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
-                            & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
                             severity failure;
                         entry := lb_code(r1, r2, imm);
                     else
@@ -314,7 +314,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
                             report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
-                            & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
                             severity failure;
                         entry := lbu_code(r1, r2, imm);
                     else
@@ -328,7 +328,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
                             report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
-                            & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
                             severity failure;
                         entry := lh_code(r1, r2, imm);
                     else
@@ -342,7 +342,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
                             report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
-                            & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
                             severity failure;
                         entry := lhu_code(r1, r2, imm);
                     else
@@ -356,7 +356,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
                             report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
-                            & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
                             severity failure;
                         entry := lw_code(r1, r2, imm);
                     else
@@ -370,7 +370,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_s_type'low) and (imm <= imm_s_type'high)
                             report "Integer " & integer'image(imm) & " out of range for S-Type instruction (must be "
-                            & integer'image(imm_s_type'low) & " to " & integer'image(imm_s_type'high) & ")"
+                                   & integer'image(imm_s_type'low) & " to " & integer'image(imm_s_type'high) & ")"
                             severity failure;
                         entry := sb_code(r1, r2, imm);
                     else
@@ -384,7 +384,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_s_type'low) and (imm <= imm_s_type'high)
                             report "Integer " & integer'image(imm) & " out of range for S-Type instruction (must be "
-                            & integer'image(imm_s_type'low) & " to " & integer'image(imm_s_type'high) & ")"
+                                   & integer'image(imm_s_type'low) & " to " & integer'image(imm_s_type'high) & ")"
                             severity failure;
                         entry := sh_code(r1, r2, imm);
                     else
@@ -398,7 +398,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_s_type'low) and (imm <= imm_s_type'high)
                             report "Integer " & integer'image(imm) & " out of range for S-Type instruction (must be "
-                            & integer'image(imm_s_type'low) & " to " & integer'image(imm_s_type'high) & ")"
+                                   & integer'image(imm_s_type'low) & " to " & integer'image(imm_s_type'high) & ")"
                             severity failure;
                         entry := sw_code(r1, r2, imm);
                     else
@@ -432,7 +432,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
                             report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
-                            & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
                             severity failure;
                         entry := addi_code(r1, r2, imm);
                     else
@@ -496,7 +496,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
                             report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
-                            & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
                             severity failure;
                         entry := xori_code(r1, r2, imm);
                     else
@@ -510,7 +510,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
                             report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
-                            & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
                             severity failure;
                         entry := ori_code(r1, r2, imm);
                     else
@@ -524,7 +524,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
                             report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
-                            & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
                             severity failure;
                         entry := andi_code(r1, r2, imm);
                     else
@@ -588,7 +588,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= shamt_type_int'low) and (imm <= shamt_type_int'high)
                             report "Integer " & integer'image(imm) & " out of range for shift amount (must be "
-                            & integer'image(shamt_type_int'low) & " to " & integer'image(shamt_type_int'high) & ")"
+                                   & integer'image(shamt_type_int'low) & " to " & integer'image(shamt_type_int'high) & ")"
                             severity failure;
                         entry := slli_code(r1, r2, imm);
                     else
@@ -602,7 +602,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= shamt_type_int'low) and (imm <= shamt_type_int'high)
                             report "Integer " & integer'image(imm) & " out of range for shift amount (must be "
-                            & integer'image(shamt_type_int'low) & " to " & integer'image(shamt_type_int'high) & ")"
+                                   & integer'image(shamt_type_int'low) & " to " & integer'image(shamt_type_int'high) & ")"
                             severity failure;
                         entry := srli_code(r1, r2, imm);
                     else
@@ -616,7 +616,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
                             report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
-                            & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
                             severity failure;
                         entry := slti_code(r1, r2, imm);
                     else
@@ -630,7 +630,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
                             report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
-                            & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
                             severity failure;
                         entry := sltiu_code(r1, r2, imm);
                     else
@@ -644,7 +644,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= shamt_type_int'low) and (imm <= shamt_type_int'high)
                             report "Integer " & integer'image(imm) & " out of range for shift amount (must be "
-                            & integer'image(shamt_type_int'low) & " to " & integer'image(shamt_type_int'high) & ")"
+                                   & integer'image(shamt_type_int'low) & " to " & integer'image(shamt_type_int'high) & ")"
                             severity failure;
                         entry := srai_code(r1, r2, imm);
                     else
@@ -658,7 +658,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_b_type'low) and (imm <= imm_b_type'high)
                             report "Integer " & integer'image(imm) & " out of range for B-Type instruction (must be "
-                            & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
+                                   & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
                             severity failure;
                         entry := beq_code(r1, r2, imm);
                     else
@@ -672,7 +672,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_b_type'low) and (imm <= imm_b_type'high)
                             report "Integer " & integer'image(imm) & " out of range for B-Type instruction (must be "
-                            & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
+                                   & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
                             severity failure;
                         entry := bne_code(r1, r2, imm);
                     else
@@ -686,7 +686,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_b_type'low) and (imm <= imm_b_type'high)
                             report "Integer " & integer'image(imm) & " out of range for B-Type instruction (must be "
-                            & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
+                                   & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
                             severity failure;
                         entry := blt_code(r1, r2, imm);
                     else
@@ -700,7 +700,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_b_type'low) and (imm <= imm_b_type'high)
                             report "Integer " & integer'image(imm) & " out of range for B-Type instruction (must be "
-                            & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
+                                   & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
                             severity failure;
                         entry := bge_code(r1, r2, imm);
                     else
@@ -714,7 +714,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_b_type'low) and (imm <= imm_b_type'high)
                             report "Integer " & integer'image(imm) & " out of range for B-Type instruction (must be "
-                            & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
+                                   & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
                             severity failure;
                         entry := bltu_code(r1, r2, imm);
                     else
@@ -728,7 +728,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_b_type'low) and (imm <= imm_b_type'high)
                             report "Integer " & integer'image(imm) & " out of range for B-Type instruction (must be "
-                            & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
+                                   & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
                             severity failure;
                         entry := bgeu_code(r1, r2, imm);
                     else
@@ -742,7 +742,7 @@ package body mem_pack is
                     if (r1_set and imm_set) then
                         assert (imm >= imm_j_type'low) and (imm <= imm_j_type'high)
                             report "Integer " & integer'image(imm) & " out of range for J-Type instruction (must be "
-                            & integer'image(imm_j_type'low) & " to " & integer'image(imm_j_type'high) & ")"
+                                   & integer'image(imm_j_type'low) & " to " & integer'image(imm_j_type'high) & ")"
                             severity failure;
                         entry := jal_code(r1, imm);
                     else
@@ -756,7 +756,7 @@ package body mem_pack is
                     if (r1_set and imm_set and r2_set) then
                         assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
                             report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
-                            & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
                             severity failure;
                         entry := jalr_code(r1, r2, imm);
                     else
