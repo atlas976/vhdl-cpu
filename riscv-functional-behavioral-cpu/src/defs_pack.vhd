@@ -68,7 +68,7 @@ package defs_pack is
 
     subtype func7_type is bit_vector(6 downto 0);
 
-    subtype func12type is bit_vector(11 downto 0);
+    subtype func12_type is bit_vector(11 downto 0);
     
 
     subtype shamt_type is bit_vector(4 downto 0);
@@ -104,5 +104,24 @@ package defs_pack is
     
     
     subtype shamt_range is natural range 24 downto 20;
+    
+    ------------------------------------------------------------------------------
+    -- Assembly parser and tracer
+    
+    subtype asm_imm_type is integer range -(2 ** 19) to 2 ** 19 - 1;
+    
+    subtype asm_imm_string  is string(1 to 5);
+    
+    subtype asm_reg_string  is string(1 to 4);
+    
+    
+    subtype hex_digit_type is natural range 0 to 15;
+    
+    subtype hex_width_type is positive range 1 to 5;
+    
+    
+    subtype high_bit_type is natural range 0 to bus_data_size - 1;
+    
+    
 
 end package defs_pack;

@@ -29,32 +29,36 @@ package mem_pack is
     function init_memory_empty return mem_type;
 
     function to_mem_entry (
+    
         mnemonic     : mnemonic_type;
+        mnemonic_set : boolean;
+        
         r1           : reg_type;
         r2           : reg_type;
         r3           : reg_type;
-        imm          : integer;
-        mnemonic_set : boolean;
         r1_set       : boolean;
         r2_set       : boolean;
         r3_set       : boolean;
+        
+        imm          : asm_imm_type;
         imm_set      : boolean
+        
     ) return mem_data;
 
     function hex_val (
         c : character
-    ) return natural;
+    ) return hex_digit_type;
 
     function hex_val (
         s : string
     ) return natural;
 
     function to_imm (
-        s : string(1 to 5)
-    ) return integer;
+        s : asm_imm_string
+    ) return asm_imm_type;
 
     function to_reg_type (
-        s : string(1 to 4)
+        s : asm_reg_string
     ) return reg_type;
 
 end package mem_pack;
@@ -62,11 +66,11 @@ end package mem_pack;
 package body mem_pack is
 
     function find_register (
-        s : string(1 to 4)
+        s : asm_reg_string
     ) return bit_vector;
 
     procedure decode_register (
-        s     : in string(1 to 4);
+        s     : in asm_reg_string;
         value : out reg_type;
         valid : out boolean
     ) is
@@ -77,7 +81,7 @@ package body mem_pack is
 
         valid := bits'length = reg_addr_size;
 
-        if (valid) then
+        if (bits'length = reg_addr_size) then
             value := bits;
         else
             report "Invalid register name: " & s
@@ -92,11 +96,16 @@ package body mem_pack is
 
         file     f            : text open read_mode is filename;
         variable l            : line;
+        
         variable mem          : mem_type;
+        
         variable success      : boolean;
+        
         variable i            : addr_type_int := 0;
-        variable imm          : integer;
+        
+        variable imm          : asm_imm_type;
         variable imm_set      : boolean;
+        
         variable r1           : reg_type;
         variable r2           : reg_type;
         variable r3           : reg_type;
@@ -104,10 +113,13 @@ package body mem_pack is
         variable r1_set       : boolean;
         variable r2_set       : boolean;
         variable r3_set       : boolean;
+        
         variable constants    : boolean;
+        
         variable mnemonic     : mnemonic_type;
         variable mnemonic_set : boolean;
-        variable v            : string(1 to 50);
+        
+        variable v            : string(1 to 20);
         variable a            : natural   := 0;
 
     begin
@@ -141,7 +153,7 @@ package body mem_pack is
                             a := hex_val(v(1 to 5));
                             if (a >= 2 ** memory_addr_size) then
                                 assert FALSE
-                                    report "Address out of range for Address Space up to " & integer'image(addr_type_int'high)
+                                    report "Address out of range for Address Space up to " & integer'image(addr_type'high)
                                     severity failure;
                                 return mem;
                             elsif (a <= (2 ** memory_addr_size) / 2) then
@@ -165,7 +177,7 @@ package body mem_pack is
                             end if;
                         else
                             assert FALSE
-                                report "Only VAL can be used for the address space past " & integer'image(2 ** memory_addr_size / 2)
+                                report "Only VAL can be used for the address space past " & integer'image(2 ** MemoryAddrSize / 2)
                                 severity failure;
                         end if;
 
@@ -178,7 +190,7 @@ package body mem_pack is
                             a := hex_val(v(1 to 5));
                             if (a >= 2 ** memory_addr_size) then
                                 assert FALSE
-                                    report "Address out of range for Address Space up to " & integer'image(addr_type_int'high)
+                                    report "Address out of range for Address Space up to " & integer'image(addr_type'high)
                                     severity failure;
                                 return mem;
                             elsif (a > (2 ** memory_addr_size) / 2) then
@@ -225,8 +237,12 @@ package body mem_pack is
             end loop;
 
             if (mnemonic_set) then
-                mem(i)       := to_mem_entry(mnemonic, r1, r2, r3, imm, mnemonic_set, r1_set, r2_set, r3_set, imm_set);
-                exit line_loop when i = 2 ** memory_addr_size - 1;
+            mem(i) := to_mem_entry(
+                mnemonic, mnemonic_set,
+                r1, r2, r3, r1_set, r2_set, r3_set,
+                imm, imm_set);
+                
+            exit line_loop when i = 2 ** memory_addr_size - 1;
                 i            := i + 1;
                 r1_set       := FALSE;
                 r2_set       := FALSE;
@@ -255,16 +271,20 @@ package body mem_pack is
     end function init_memory_empty;
 
     function to_mem_entry (
+    
         mnemonic     : mnemonic_type;
+        mnemonic_set : boolean;
+        
         r1           : reg_type;
         r2           : reg_type;
         r3           : reg_type;
-        imm          : integer;
-        mnemonic_set : boolean;
         r1_set       : boolean;
         r2_set       : boolean;
         r3_set       : boolean;
+        
+        imm          : asm_imm_type;
         imm_set      : boolean
+        
     ) return mem_data is
 
         variable entry : mem_data := (others => '0');
@@ -667,7 +687,7 @@ package body mem_pack is
 
     function hex_val (
         c : character
-    ) return natural is
+    ) return hex_digit_type is
     begin
 
         case c is
@@ -765,8 +785,8 @@ package body mem_pack is
     end function hex_val;
 
     function to_imm (
-        s : string(1 to 5)
-    ) return integer is
+        s : asm_imm_string
+    ) return asm_imm_type is
 
         variable v : natural := 0;
 
@@ -783,7 +803,7 @@ package body mem_pack is
     end function to_imm;
 
     function to_reg_type (
-        s : string(1 to 4)
+        s : asm_reg_string
     ) return reg_type is
 
         variable value : reg_type;
@@ -802,7 +822,7 @@ package body mem_pack is
     end function to_reg_type;
 
     function find_register (
-        s : string(1 to 4)
+        s : asm_reg_string
     ) return bit_vector is
     begin
 

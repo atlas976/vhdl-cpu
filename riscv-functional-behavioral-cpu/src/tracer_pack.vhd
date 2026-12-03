@@ -27,7 +27,7 @@ package tracer_pack is
 
     procedure print_pc (
         l  : inout line;
-        pc : natural
+        pc : pc_type
     );
 
     procedure print_cmd (
@@ -35,7 +35,7 @@ package tracer_pack is
         constant cmd : mnemonic_type;
         r1           : bus_data_type;
         r2           : bus_data_type;
-        imm          : integer
+        imm          : integer -- no constraint possible
     );
 
     procedure print_result (
@@ -45,8 +45,8 @@ package tracer_pack is
     );
 
     function int_to_hex (
-        int : integer;
-        width : natural
+        int : integer; -- no constraint possible
+        width : hex_width_type
     ) return string;
 
 end package tracer_pack;
@@ -84,7 +84,7 @@ package body tracer_pack is
     ) return string is
 
         variable result   : string(1 to bus_data_size / 4);
-        variable high_bit : natural;
+        variable high_bit : high_bit_type;
 
     begin
 
