@@ -21,7 +21,7 @@ package inst_execute_pack is
     procedure exec_lb (
         rd     : in    reg_type;
         rs1    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_i_type;
         reg    : inout reg_file_type;
         memory : in    mem_type
     );
@@ -29,7 +29,7 @@ package inst_execute_pack is
     procedure exec_lh (
         rd     : in    reg_type;
         rs1    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_i_type;
         reg    : inout reg_file_type;
         memory : in    mem_type
     );
@@ -37,7 +37,7 @@ package inst_execute_pack is
     procedure exec_lw (
         rd     : in    reg_type;
         rs1    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_i_type;
         reg    : inout reg_file_type;
         memory : in    mem_type
     );
@@ -45,7 +45,7 @@ package inst_execute_pack is
     procedure exec_lbu (
         rd     : in    reg_type;
         rs1    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_i_type;
         reg    : inout reg_file_type;
         memory : in    mem_type
     );
@@ -53,7 +53,7 @@ package inst_execute_pack is
     procedure exec_lhu (
         rd     : in    reg_type;
         rs1    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_i_type;
         reg    : inout reg_file_type;
         memory : in    mem_type
     );
@@ -63,7 +63,7 @@ package inst_execute_pack is
     procedure exec_sb (
         rs1    : in    reg_type;
         rs2    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_s_type;
         reg    : in    reg_file_type;
         memory : inout mem_type
     );
@@ -71,7 +71,7 @@ package inst_execute_pack is
     procedure exec_sh (
         rs1    : in    reg_type;
         rs2    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_s_type;
         reg    : in    reg_file_type;
         memory : inout mem_type
     );
@@ -79,7 +79,7 @@ package inst_execute_pack is
     procedure exec_sw (
         rs1    : in    reg_type;
         rs2    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_s_type;
         reg    : in    reg_file_type;
         memory : inout mem_type
     );
@@ -161,42 +161,42 @@ package inst_execute_pack is
     procedure exec_addi (
         rd  : in    reg_type;
         rs1 : in    reg_type;
-        imm : in    integer;
+        imm : in    imm_i_type;
         reg : inout reg_file_type
     );
 
     procedure exec_slti (
         rd  : in    reg_type;
         rs1 : in    reg_type;
-        imm : in    integer;
+        imm : in    imm_i_type;
         reg : inout reg_file_type
     );
 
     procedure exec_sltiu (
         rd  : in    reg_type;
         rs1 : in    reg_type;
-        imm : in    integer;
+        imm : in    imm_i_type;
         reg : inout reg_file_type
     );
 
     procedure exec_xori (
         rd  : in    reg_type;
         rs1 : in    reg_type;
-        imm : in    integer;
+        imm : in    imm_i_type;
         reg : inout reg_file_type
     );
 
     procedure exec_ori (
         rd  : in    reg_type;
         rs1 : in    reg_type;
-        imm : in    integer;
+        imm : in    imm_i_type;
         reg : inout reg_file_type
     );
 
     procedure exec_andi (
         rd  : in    reg_type;
         rs1 : in    reg_type;
-        imm : in    integer;
+        imm : in    imm_i_type;
         reg : inout reg_file_type
     );
 
@@ -205,21 +205,21 @@ package inst_execute_pack is
     procedure exec_slli (
         rd    : in    reg_type;
         rs1   : in    reg_type;
-        shamt : in    reg_type;
+        shamt : in    shamt_type;
         reg   : inout reg_file_type
     );
 
     procedure exec_srli (
         rd    : in    reg_type;
         rs1   : in    reg_type;
-        shamt : in    reg_type;
+        shamt : in    shamt_type;
         reg   : inout reg_file_type
     );
 
     procedure exec_srai (
         rd    : in    reg_type;
         rs1   : in    reg_type;
-        shamt : in    reg_type;
+        shamt : in    shamt_type;
         reg   : inout reg_file_type
     );
 
@@ -227,15 +227,15 @@ package inst_execute_pack is
 
     procedure exec_lui (
         rd  : in    reg_type;
-        imm : in    data_type;
+        imm : in    imm_u_type;
         reg : inout reg_file_type
     );
 
     procedure exec_auipc (
         rd       : in    reg_type;
-        imm      : in    data_type;
+        imm      : in    imm_u_type;
         reg      : inout reg_file_type;
-        instr_pc : in    natural
+        instr_pc : in    pc_type
     );
 
     -- Branches (B-Type), imm is the signed byte offset ----------------------
@@ -243,73 +243,73 @@ package inst_execute_pack is
     procedure exec_beq (
         rs1      : in    reg_type;
         rs2      : in    reg_type;
-        imm      : in    integer;
+        imm      : in    imm_b_type;
         reg      : in    reg_file_type;
-        instr_pc : in    natural;
-        pc       : inout natural
+        instr_pc : in    pc_type;
+        pc       : inout pc_type
     );
 
     procedure exec_bne (
         rs1      : in    reg_type;
         rs2      : in    reg_type;
-        imm      : in    integer;
+        imm      : in    imm_b_type;
         reg      : in    reg_file_type;
-        instr_pc : in    natural;
-        pc       : inout natural
+        instr_pc : in    pc_type;
+        pc       : inout pc_type
     );
 
     procedure exec_blt (
         rs1      : in    reg_type;
         rs2      : in    reg_type;
-        imm      : in    integer;
+        imm      : in    imm_b_type;
         reg      : in    reg_file_type;
-        instr_pc : in    natural;
-        pc       : inout natural
+        instr_pc : in    pc_type;
+        pc       : inout pc_type
     );
 
     procedure exec_bge (
         rs1      : in    reg_type;
         rs2      : in    reg_type;
-        imm      : in    integer;
+        imm      : in    imm_b_type;
         reg      : in    reg_file_type;
-        instr_pc : in    natural;
-        pc       : inout natural
+        instr_pc : in    pc_type;
+        pc       : inout pc_type
     );
 
     procedure exec_bltu (
         rs1      : in    reg_type;
         rs2      : in    reg_type;
-        imm      : in    integer;
+        imm      : in    imm_b_type;
         reg      : in    reg_file_type;
-        instr_pc : in    natural;
-        pc       : inout natural
+        instr_pc : in    pc_type;
+        pc       : inout pc_type
     );
 
     procedure exec_bgeu (
         rs1      : in    reg_type;
         rs2      : in    reg_type;
-        imm      : in    integer;
+        imm      : in    imm_b_type;
         reg      : in    reg_file_type;
-        instr_pc : in    natural;
-        pc       : inout natural
+        instr_pc : in    pc_type;
+        pc       : inout pc_type
     );
 
     -- Jumps -------------------------------------------------------------------
 
     procedure exec_jal (
         rd       : in    reg_type;
-        imm      : in    integer;
-        instr_pc : in    natural;
-        pc       : inout natural;
+        imm      : in    imm_j_type;
+        instr_pc : in    pc_type;
+        pc       : inout pc_type;
         reg      : inout reg_file_type
     );
 
     procedure exec_jalr (
         rd       : in    reg_type;
         rs1      : in    reg_type;
-        imm      : in    integer;
-        instr_pc : in    natural;
-        pc       : inout natural;
+        imm      : in    imm_i_type;
+        instr_pc : in    pc_type;
+        pc       : inout pc_type;
         reg      : inout reg_file_type
     );
 
@@ -327,7 +327,7 @@ package body inst_execute_pack is
 
     function idx (
         r : reg_type
-    ) return natural is
+    ) return reg_index_type is
     begin
 
         return to_integer(unsigned(r));
@@ -335,8 +335,8 @@ package body inst_execute_pack is
     end function idx;
 
     function shamt (
-        reg_value : bit_vector(31 downto 0)
-    ) return natural is
+        reg_value : reg_data_type
+    ) return shamt_type_int is
     begin
 
         return to_integer(unsigned(reg_value(4 downto 0)));
@@ -346,7 +346,7 @@ package body inst_execute_pack is
     procedure write_reg (
         reg  : inout reg_file_type;
         rd   : in reg_type;
-        valu : in BusDataType
+        valu : in bus_data_type
     ) is
     begin
 
@@ -361,7 +361,7 @@ package body inst_execute_pack is
     procedure exec_lb (
         rd     : in reg_type;
         rs1    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_i_type;
         reg    : inout reg_file_type;
         memory : in mem_type
     ) is
@@ -372,7 +372,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -409,7 +409,7 @@ package body inst_execute_pack is
     procedure exec_lh (
         rd     : in reg_type;
         rs1    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_i_type;
         reg    : inout reg_file_type;
         memory : in mem_type
     ) is
@@ -420,7 +420,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -449,7 +449,7 @@ package body inst_execute_pack is
     procedure exec_lw (
         rd     : in reg_type;
         rs1    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_i_type;
         reg    : inout reg_file_type;
         memory : in mem_type
     ) is
@@ -460,7 +460,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -485,7 +485,7 @@ package body inst_execute_pack is
     procedure exec_lbu (
         rd     : in reg_type;
         rs1    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_i_type;
         reg    : inout reg_file_type;
         memory : in mem_type
     ) is
@@ -496,7 +496,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -533,7 +533,7 @@ package body inst_execute_pack is
     procedure exec_lhu (
         rd     : in reg_type;
         rs1    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_i_type;
         reg    : inout reg_file_type;
         memory : in mem_type
     ) is
@@ -544,7 +544,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -575,7 +575,7 @@ package body inst_execute_pack is
     procedure exec_sb (
         rs1    : in reg_type;
         rs2    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_s_type;
         reg    : in reg_file_type;
         memory : inout mem_type
     ) is
@@ -586,7 +586,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -623,7 +623,7 @@ package body inst_execute_pack is
     procedure exec_sh (
         rs1    : in reg_type;
         rs2    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_s_type;
         reg    : in reg_file_type;
         memory : inout mem_type
     ) is
@@ -634,7 +634,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -663,7 +663,7 @@ package body inst_execute_pack is
     procedure exec_sw (
         rs1    : in reg_type;
         rs2    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_s_type;
         reg    : in reg_file_type;
         memory : inout mem_type
     ) is
@@ -674,7 +674,7 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
-        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+        if ((mem_addr < 0) or (mem_addr >= 2 ** addr_size)) then
             assert FALSE
                 report "Memory address out of range"
                 severity failure;
@@ -831,19 +831,19 @@ package body inst_execute_pack is
     procedure exec_addi (
         rd  : in reg_type;
         rs1 : in reg_type;
-        imm : in integer;
+        imm : in imm_i_type;
         reg : inout reg_file_type
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(unsigned(reg(idx(rs1))) + unsigned(to_signed(imm, RegDataSize))));
+        write_reg(reg, rd, bit_vector(unsigned(reg(idx(rs1))) + unsigned(to_signed(imm, reg_data_size))));
 
     end procedure exec_addi;
 
     procedure exec_slti (
         rd  : in reg_type;
         rs1 : in reg_type;
-        imm : in integer;
+        imm : in imm_i_type;
         reg : inout reg_file_type
     ) is
     begin
@@ -859,12 +859,12 @@ package body inst_execute_pack is
     procedure exec_sltiu (
         rd  : in reg_type;
         rs1 : in reg_type;
-        imm : in integer;
+        imm : in imm_i_type;
         reg : inout reg_file_type
     ) is
     begin
 
-        if (unsigned(reg(idx(rs1))) < unsigned(to_signed(imm, RegDataSize))) then
+        if (unsigned(reg(idx(rs1))) < unsigned(to_signed(imm, reg_data_size))) then
             write_reg(reg, rd, (0 => '1', others => '0'));
         else
             write_reg(reg, rd, (others => '0'));
@@ -875,36 +875,36 @@ package body inst_execute_pack is
     procedure exec_xori (
         rd  : in reg_type;
         rs1 : in reg_type;
-        imm : in integer;
+        imm : in imm_i_type;
         reg : inout reg_file_type
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) xor to_signed(imm, RegDataSize)));
+        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) xor to_signed(imm, reg_data_size)));
 
     end procedure exec_xori;
 
     procedure exec_ori (
         rd  : in reg_type;
         rs1 : in reg_type;
-        imm : in integer;
+        imm : in imm_i_type;
         reg : inout reg_file_type
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) or to_signed(imm, RegDataSize)));
+        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) or to_signed(imm, reg_data_size)));
 
     end procedure exec_ori;
 
     procedure exec_andi (
         rd  : in reg_type;
         rs1 : in reg_type;
-        imm : in integer;
+        imm : in imm_i_type;
         reg : inout reg_file_type
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) and to_signed(imm, RegDataSize)));
+        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) and to_signed(imm, reg_data_size)));
 
     end procedure exec_andi;
 
@@ -913,7 +913,7 @@ package body inst_execute_pack is
     procedure exec_slli (
         rd    : in reg_type;
         rs1   : in reg_type;
-        shamt : in reg_type;
+        shamt : in shamt_type;
         reg   : inout reg_file_type
     ) is
     begin
@@ -925,7 +925,7 @@ package body inst_execute_pack is
     procedure exec_srli (
         rd    : in reg_type;
         rs1   : in reg_type;
-        shamt : in reg_type;
+        shamt : in shamt_type;
         reg   : inout reg_file_type
     ) is
     begin
@@ -937,7 +937,7 @@ package body inst_execute_pack is
     procedure exec_srai (
         rd    : in reg_type;
         rs1   : in reg_type;
-        shamt : in reg_type;
+        shamt : in shamt_type;
         reg   : inout reg_file_type
     ) is
     begin
@@ -950,7 +950,7 @@ package body inst_execute_pack is
 
     procedure exec_lui (
         rd  : in reg_type;
-        imm : in data_type;
+        imm : in imm_u_type;
         reg : inout reg_file_type
     ) is
     begin
@@ -961,13 +961,13 @@ package body inst_execute_pack is
 
     procedure exec_auipc (
         rd       : in reg_type;
-        imm      : in data_type;
+        imm      : in imm_u_type;
         reg      : inout reg_file_type;
-        instr_pc : in natural
+        instr_pc : in pc_type
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(to_unsigned(instr_pc, RegDataSize) + unsigned(imm)));
+        write_reg(reg, rd, bit_vector(to_unsigned(instr_pc, reg_data_size) + unsigned(imm)));
 
     end procedure exec_auipc;
 
@@ -976,10 +976,10 @@ package body inst_execute_pack is
     procedure exec_beq (
         rs1      : in reg_type;
         rs2      : in reg_type;
-        imm      : in integer;
+        imm      : in imm_b_type;
         reg      : in reg_file_type;
-        instr_pc : in natural;
-        pc       : inout natural
+        instr_pc : in pc_type;
+        pc       : inout pc_type
     ) is
     begin
 
@@ -992,10 +992,10 @@ package body inst_execute_pack is
     procedure exec_bne (
         rs1      : in reg_type;
         rs2      : in reg_type;
-        imm      : in integer;
+        imm      : in imm_b_type;
         reg      : in reg_file_type;
-        instr_pc : in natural;
-        pc       : inout natural
+        instr_pc : in pc_type;
+        pc       : inout pc_type
     ) is
     begin
 
@@ -1008,10 +1008,10 @@ package body inst_execute_pack is
     procedure exec_blt (
         rs1      : in reg_type;
         rs2      : in reg_type;
-        imm      : in integer;
+        imm      : in imm_b_type;
         reg      : in reg_file_type;
-        instr_pc : in natural;
-        pc       : inout natural
+        instr_pc : in pc_type;
+        pc       : inout pc_type
     ) is
     begin
 
@@ -1024,10 +1024,10 @@ package body inst_execute_pack is
     procedure exec_bge (
         rs1      : in reg_type;
         rs2      : in reg_type;
-        imm      : in integer;
+        imm      : in imm_b_type;
         reg      : in reg_file_type;
-        instr_pc : in natural;
-        pc       : inout natural
+        instr_pc : in pc_type;
+        pc       : inout pc_type
     ) is
     begin
 
@@ -1040,10 +1040,10 @@ package body inst_execute_pack is
     procedure exec_bltu (
         rs1      : in reg_type;
         rs2      : in reg_type;
-        imm      : in integer;
+        imm      : in imm_b_type;
         reg      : in reg_file_type;
-        instr_pc : in natural;
-        pc       : inout natural
+        instr_pc : in pc_type;
+        pc       : inout pc_type
     ) is
     begin
 
@@ -1056,10 +1056,10 @@ package body inst_execute_pack is
     procedure exec_bgeu (
         rs1      : in reg_type;
         rs2      : in reg_type;
-        imm      : in integer;
+        imm      : in imm_b_type;
         reg      : in reg_file_type;
-        instr_pc : in natural;
-        pc       : inout natural
+        instr_pc : in pc_type;
+        pc       : inout pc_type
     ) is
     begin
 
@@ -1073,14 +1073,14 @@ package body inst_execute_pack is
 
     procedure exec_jal (
         rd       : in reg_type;
-        imm      : in integer;
-        instr_pc : in natural;
-        pc       : inout natural;
+        imm      : in imm_j_type;
+        instr_pc : in pc_type;
+        pc       : inout pc_type;
         reg      : inout reg_file_type
     ) is
     begin
 
-        write_reg(reg, rd, bit_vector(to_signed(pc, RegDataSize)));
+        write_reg(reg, rd, bit_vector(to_signed(pc, reg_data_size)));
         pc := instr_pc + imm;
 
     end procedure exec_jal;
@@ -1088,28 +1088,28 @@ package body inst_execute_pack is
     procedure exec_jalr (
         rd       : in reg_type;
         rs1      : in reg_type;
-        imm      : in integer;
-        instr_pc : in natural;
-        pc       : inout natural;
+        imm      : in imm_i_type;
+        instr_pc : in pc_type;
+        pc       : inout pc_type;
         reg      : inout reg_file_type
     ) is
 
-        variable pc_temp : unsigned(RegDataSize - 1 downto 0);
+        variable pc_temp : unsigned(reg_data_size - 1 downto 0);
 
     begin
 
-        pc_temp    := unsigned(reg(idx(rs1))) + unsigned(to_signed(imm, RegDataSize));
+        pc_temp    := unsigned(reg(idx(rs1))) + unsigned(to_signed(imm, reg_data_size));
         pc_temp(0) := '0';
 
-        if (pc_temp >= 2 ** AddrSize) then
+        if (pc_temp >= 2 ** addr_size) then
             assert FALSE
                 report "JALR target out of range"
                 severity failure;
         end if;
 
-        pc := to_integer(pc_temp(AddrSize - 1 downto 0));
+        pc := to_integer(pc_temp(addr_size - 1 downto 0));
 
-        write_reg(reg, rd, bit_vector(to_signed(instr_pc + INSTR_BYTES, RegDataSize)));
+        write_reg(reg, rd, bit_vector(to_signed(instr_pc + INSTR_BYTES, reg_data_size)));
 
     end procedure exec_jalr;
 

@@ -21,17 +21,17 @@ import sys
 # Configuration
 # --------------------------------------------------------------------------
 
-BASE     = pathlib.Path(__file__).resolve().parent          # repo root (vhdl-cpu)
-PROJECT  = BASE / "riscv-functional-behavioral-cpu"
+TB       = pathlib.Path(__file__).resolve().parent
+PROJECT  = TB.parent
+BASE     = PROJECT.parent
 SRC      = PROJECT / "src"
-TB       = PROJECT / "tb"
 RISCV    = SRC / "RISCV.vhd"
 
 # Source files in analysis order (packages first, top level last).
 SOURCES = [
-    SRC / "temp" / "defs_pack_temp.vhd",
+    SRC / "defs_pack.vhd",
     SRC / "constants_pack.vhd",
-    SRC / "temp" / "mnemonic_pack_temp.vhd",
+    SRC / "mnemonic_pack.vhd",
     SRC / "inst_encoding_pack.vhd",
     SRC / "inst_execute_pack.vhd",
     SRC / "tracer_pack.vhd",
@@ -58,6 +58,7 @@ EXPECT_FAIL = {
     "negative/test_neg_illegal_load_funct3.asm",
     "negative/test_neg_illegal_add_funct7.asm",
     "negative/test_neg_illegal_system.asm",
+    "negative/test_neg_imm_out_of_range.asm",
 }
 
 # An expected abort only counts as PASS when the simulator output also
@@ -84,6 +85,7 @@ ABORT_MSG = {
     "negative/test_neg_illegal_load_funct3.asm": "Illegal LOAD funct3",
     "negative/test_neg_illegal_add_funct7.asm":  "Illegal ADD/SUB funct7",
     "negative/test_neg_illegal_system.asm":     "Illegal SYSTEM instruction",
+    "negative/test_neg_imm_out_of_range.asm":   "out of range for I-Type instruction",
 }
 
 # Expected trace.txt lines per test (regex, MULTILINE). Plain strings must
@@ -515,6 +517,15 @@ INIT_RE = re.compile(r'init_memory\("[^"]*"\)')
 TRACE = BASE / "trace.txt"
 
 
+def archive_trace(rel: str) -> None:
+    if not TRACE.is_file():
+        return
+
+    destination = (TB / "traces" / rel).with_suffix(".txt")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(TRACE, destination)
+
+
 def check_trace(rel: str) -> list:
     """Verify expected trace.txt lines for a test. Returns problem list."""
     if not TRACE.exists():
@@ -612,6 +623,7 @@ def main() -> int:
             print(f"--- {rel} " + "-" * max(1, 50 - len(rel)))
             set_init_file(asm)
             rc, out = run_one(asm)
+            archive_trace(rel)
             expected_fail = rel in EXPECT_FAIL
 
             missing = []

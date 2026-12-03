@@ -16,12 +16,6 @@ library work;
 package mnemonic_pack is
 
     ------------------------------------------------------------------------------
-    -- Mnemonic type
-    constant mnemonic_width : natural := 6;
-
-    subtype mnemonic_type is string(1 to mnemonic_width);
-
-    ------------------------------------------------------------------------------
     -- Instruction mnemonics
 
     -- Loads
@@ -102,7 +96,7 @@ package mnemonic_pack is
 
     function to_addr_type (
         constant s : in string
-    ) return addr_type;
+    ) return addr_type_int;
 
     function to_imm (
         constant s : in string
@@ -120,10 +114,14 @@ package body mnemonic_pack is
         constant s : in string
     ) return mnemonic_type is
 
-        constant len    : natural       := minimum(s'length, mnemonic_width);
+        variable len    : natural       := s'length;
         variable result : mnemonic_type := (others => ' ');
 
     begin
+
+        if (len > mnemonic_width) then
+            len := mnemonic_width;
+        end if;
 
         result(1 to len) := s(s'left to s'left + len - 1);
 
@@ -198,10 +196,10 @@ package body mnemonic_pack is
 
     function to_addr_type (
         constant s : in string
-    ) return addr_type is
+    ) return addr_type_int is
     begin
 
-        return to_natural(s, 16) / 2 ** byteaddrsize;
+        return to_natural(s, 16) / 2 ** byte_addr_size;
 
     end function to_addr_type;
 
@@ -221,11 +219,11 @@ package body mnemonic_pack is
         constant s : in string
     ) return reg_type is
 
-        constant index : natural range 0 to 2 ** regaddrsize - 1 := to_natural(s, 10);
+        constant index : natural range 0 to 2 ** reg_addr_size - 1 := to_natural(s, 10);
 
     begin
 
-        return bit_vector(to_unsigned(index, regaddrsize));
+        return bit_vector(to_unsigned(index, reg_addr_size));
 
     end function to_reg_type;
 

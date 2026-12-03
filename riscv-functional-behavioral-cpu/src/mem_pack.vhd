@@ -29,60 +29,98 @@ package mem_pack is
     function init_memory_empty return mem_type;
 
     function to_mem_entry (
+
         mnemonic     : mnemonic_type;
+        mnemonic_set : boolean;
+
         r1           : reg_type;
         r2           : reg_type;
         r3           : reg_type;
-        imm          : integer;
-        mnemonic_set : boolean;
         r1_set       : boolean;
         r2_set       : boolean;
         r3_set       : boolean;
+
+        imm          : asm_imm_type;
         imm_set      : boolean
+
     ) return mem_data;
 
     function hex_val (
         c : character
-    ) return natural;
+    ) return hex_digit_type;
 
     function hex_val (
         s : string
     ) return natural;
 
     function to_imm (
-        s : string(1 to 5)
-    ) return integer;
+        s : asm_imm_string
+    ) return asm_imm_type;
 
     function to_reg_type (
-        s : string(1 to 4)
+        s : asm_reg_string
     ) return reg_type;
 
 end package mem_pack;
 
 package body mem_pack is
 
+    function find_register (
+        s : asm_reg_string
+    ) return bit_vector;
+
+    procedure decode_register (
+        s     : in asm_reg_string;
+        value : out reg_type;
+        valid : out boolean
+    ) is
+
+        constant bits : bit_vector := find_register(s);
+
+    begin
+
+        valid := bits'length = reg_addr_size;
+
+        if (bits'length = reg_addr_size) then
+            value := bits;
+        else
+            report "Invalid register name: " & s
+                severity failure;
+        end if;
+
+    end procedure decode_register;
+
     impure function init_memory (
         filename : string
     ) return mem_type is
 
-        file     f            : text open read_mode is filename;
-        variable l            : line;
-        variable mem          : mem_type;
-        variable success      : boolean;
-        variable i            : addr_type := 0;
-        variable imm          : integer;
-        variable imm_set      : boolean;
-        variable r1           : reg_type;
-        variable r2           : reg_type;
-        variable r3           : reg_type;
-        variable r1_set       : boolean;
-        variable r2_set       : boolean;
-        variable r3_set       : boolean;
-        variable constants    : boolean;
+        file     f : text open read_mode is filename;
+        variable l : line;
+
+        variable mem : mem_type;
+
+        variable success : boolean;
+
+        variable i : addr_type_int := 0;
+
+        variable imm     : asm_imm_type;
+        variable imm_set : boolean;
+
+        variable r1         : reg_type;
+        variable r2         : reg_type;
+        variable r3         : reg_type;
+        variable parsed_reg : reg_type;
+        variable r1_set     : boolean;
+        variable r2_set     : boolean;
+        variable r3_set     : boolean;
+
+        variable constants : boolean;
+
         variable mnemonic     : mnemonic_type;
         variable mnemonic_set : boolean;
-        variable v            : string(1 to 50);
-        variable a            : natural   := 0;
+
+        variable v : string(1 to 20);
+        variable a : natural := 0;
 
     begin
 
@@ -98,7 +136,7 @@ package body mem_pack is
                 next word_loop when not success;
                 next word_loop when v(1) = ' ';
 
-                if (i > (2 ** AddrWidth) / 2) then
+                if (i > (2 ** memory_addr_size) / 2) then
                     constants := true;
                 else
                     constants := false;
@@ -113,11 +151,12 @@ package body mem_pack is
                                 report "Reading line failed , probably wrong format"
                                 severity failure;
                             a := hex_val(v(1 to 5));
-                            if (a >= 2 ** MemoryAddrSize) then
+                            if (a >= 2 ** memory_addr_size) then
                                 assert FALSE
-                                    report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned(((2 ** AddrWidth) - 1), RegDataSize)))
+                                    report "Address out of range for Address Space up to " & integer'image(addr_type_int'high)
                                     severity failure;
-                            elsif (a <= (2 ** AddrWidth) / 2) then
+                                return mem;
+                            elsif (a <= (2 ** memory_addr_size) / 2) then
                                 constants := false;
                             end if;
                             i := a;
@@ -130,7 +169,7 @@ package body mem_pack is
                                 read(l, v(1 to 8), success); assert success
                                     report "Reading line failed , probably wrong format"
                                     severity failure;
-                                mem(i) := bit_vector(to_unsigned(hex_val(v(1 to 4)), RegDataSize / 2)) & bit_vector(to_unsigned(hex_val(v(5 to 8)), RegDataSize / 2));
+                                mem(i) := bit_vector(to_unsigned(hex_val(v(1 to 4)), reg_data_size / 2)) & bit_vector(to_unsigned(hex_val(v(5 to 8)), reg_data_size / 2));
                             else
                                 assert FALSE
                                     report "Wrong sementic for VAL in assembler file"
@@ -138,7 +177,7 @@ package body mem_pack is
                             end if;
                         else
                             assert FALSE
-                                report "Only VAL can be used for the address space past " & to_hex_string(bit_vector(to_unsigned((2 ** AddrWidth) / 2, RegDataSize)))
+                                report "Only VAL can be used for the address space past " & integer'image(2 ** memory_addr_size / 2)
                                 severity failure;
                         end if;
 
@@ -149,11 +188,12 @@ package body mem_pack is
                                 report "Reading line failed , probably wrong format"
                                 severity failure;
                             a := hex_val(v(1 to 5));
-                            if (a >= 2 ** MemoryAddrSize) then
+                            if (a >= 2 ** memory_addr_size) then
                                 assert FALSE
-                                    report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned(((2 ** AddrWidth) - 1), RegDataSize)))
+                                    report "Address out of range for Address Space up to " & integer'image(addr_type_int'high)
                                     severity failure;
-                            elsif (a > (2 ** AddrWidth) / 2) then
+                                return mem;
+                            elsif (a > (2 ** memory_addr_size) / 2) then
                                 constants := true;
                             end if;
                             i := a;
@@ -168,16 +208,20 @@ package body mem_pack is
                             read(l, v(2 to 4), success); assert success
                                 report "Reading line failed , probably wrong format"
                                 severity failure;
+                            decode_register(v(1 to 4), parsed_reg, success);
+                            if (not success) then
+                                return mem;
+                            end if;
                             if (r1_set) then
                                 if (r2_set) then
-                                    r3     := to_reg_type(v(1 to 4));
+                                    r3     := parsed_reg;
                                     r3_set := TRUE;
                                 else
-                                    r2     := to_reg_type(v(1 to 4));
+                                    r2     := parsed_reg;
                                     r2_set := TRUE;
                                 end if;
                             else
-                                r1     := to_reg_type(v(1 to 4));
+                                r1     := parsed_reg;
                                 r1_set := TRUE;
                             end if;
                         else
@@ -193,8 +237,12 @@ package body mem_pack is
             end loop;
 
             if (mnemonic_set) then
-                mem(i)       := to_mem_entry(mnemonic, r1, r2, r3, imm, mnemonic_set, r1_set, r2_set, r3_set, imm_set);
-                exit line_loop when i = 2 ** MemoryAddrSize - 1;
+                mem(i) := to_mem_entry(
+                                       mnemonic, mnemonic_set,
+                                       r1, r2, r3, r1_set, r2_set, r3_set,
+                                       imm, imm_set);
+
+                exit line_loop when i = 2 ** memory_addr_size - 1;
                 i            := i + 1;
                 r1_set       := FALSE;
                 r2_set       := FALSE;
@@ -202,7 +250,7 @@ package body mem_pack is
                 mnemonic_set := FALSE;
                 imm_set      := FALSE;
             elsif (constants) then
-                exit line_loop when i = 2 ** MemoryAddrSize - 1;
+                exit line_loop when i = 2 ** memory_addr_size - 1;
                 i := i + 1;
             end if;
 
@@ -223,16 +271,20 @@ package body mem_pack is
     end function init_memory_empty;
 
     function to_mem_entry (
+
         mnemonic     : mnemonic_type;
+        mnemonic_set : boolean;
+
         r1           : reg_type;
         r2           : reg_type;
         r3           : reg_type;
-        imm          : integer;
-        mnemonic_set : boolean;
         r1_set       : boolean;
         r2_set       : boolean;
         r3_set       : boolean;
+
+        imm          : asm_imm_type;
         imm_set      : boolean
+
     ) return mem_data is
 
         variable entry : mem_data := (others => '0');
@@ -246,6 +298,10 @@ package body mem_pack is
                 when LB_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                            severity failure;
                         entry := lb_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -256,6 +312,10 @@ package body mem_pack is
                 when LBU_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                            severity failure;
                         entry := lbu_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -266,6 +326,10 @@ package body mem_pack is
                 when LH_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                            severity failure;
                         entry := lh_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -276,6 +340,10 @@ package body mem_pack is
                 when LHU_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                            severity failure;
                         entry := lhu_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -286,6 +354,10 @@ package body mem_pack is
                 when LW_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                            severity failure;
                         entry := lw_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -296,6 +368,10 @@ package body mem_pack is
                 when SB_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_s_type'low) and (imm <= imm_s_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for S-Type instruction (must be "
+                                   & integer'image(imm_s_type'low) & " to " & integer'image(imm_s_type'high) & ")"
+                            severity failure;
                         entry := sb_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -306,6 +382,10 @@ package body mem_pack is
                 when SH_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_s_type'low) and (imm <= imm_s_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for S-Type instruction (must be "
+                                   & integer'image(imm_s_type'low) & " to " & integer'image(imm_s_type'high) & ")"
+                            severity failure;
                         entry := sh_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -316,6 +396,10 @@ package body mem_pack is
                 when SW_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_s_type'low) and (imm <= imm_s_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for S-Type instruction (must be "
+                                   & integer'image(imm_s_type'low) & " to " & integer'image(imm_s_type'high) & ")"
+                            severity failure;
                         entry := sw_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -346,6 +430,10 @@ package body mem_pack is
                 when ADDI_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                            severity failure;
                         entry := addi_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -406,6 +494,10 @@ package body mem_pack is
                 when XORI_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                            severity failure;
                         entry := xori_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -416,6 +508,10 @@ package body mem_pack is
                 when ORI_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                            severity failure;
                         entry := ori_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -426,6 +522,10 @@ package body mem_pack is
                 when ANDI_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                            severity failure;
                         entry := andi_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -486,6 +586,10 @@ package body mem_pack is
                 when SLLI_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= shamt_type_int'low) and (imm <= shamt_type_int'high)
+                            report "Integer " & integer'image(imm) & " out of range for shift amount (must be "
+                                   & integer'image(shamt_type_int'low) & " to " & integer'image(shamt_type_int'high) & ")"
+                            severity failure;
                         entry := slli_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -496,6 +600,10 @@ package body mem_pack is
                 when SRLI_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= shamt_type_int'low) and (imm <= shamt_type_int'high)
+                            report "Integer " & integer'image(imm) & " out of range for shift amount (must be "
+                                   & integer'image(shamt_type_int'low) & " to " & integer'image(shamt_type_int'high) & ")"
+                            severity failure;
                         entry := srli_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -506,6 +614,10 @@ package body mem_pack is
                 when SLTI_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                            severity failure;
                         entry := slti_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -516,6 +628,10 @@ package body mem_pack is
                 when SLTIU_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                            severity failure;
                         entry := sltiu_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -526,6 +642,10 @@ package body mem_pack is
                 when SRAI_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= shamt_type_int'low) and (imm <= shamt_type_int'high)
+                            report "Integer " & integer'image(imm) & " out of range for shift amount (must be "
+                                   & integer'image(shamt_type_int'low) & " to " & integer'image(shamt_type_int'high) & ")"
+                            severity failure;
                         entry := srai_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -536,6 +656,10 @@ package body mem_pack is
                 when BEQ_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_b_type'low) and (imm <= imm_b_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for B-Type instruction (must be "
+                                   & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
+                            severity failure;
                         entry := beq_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -546,6 +670,10 @@ package body mem_pack is
                 when BNE_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_b_type'low) and (imm <= imm_b_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for B-Type instruction (must be "
+                                   & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
+                            severity failure;
                         entry := bne_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -556,6 +684,10 @@ package body mem_pack is
                 when BLT_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_b_type'low) and (imm <= imm_b_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for B-Type instruction (must be "
+                                   & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
+                            severity failure;
                         entry := blt_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -566,6 +698,10 @@ package body mem_pack is
                 when BGE_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_b_type'low) and (imm <= imm_b_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for B-Type instruction (must be "
+                                   & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
+                            severity failure;
                         entry := bge_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -576,6 +712,10 @@ package body mem_pack is
                 when BLTU_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_b_type'low) and (imm <= imm_b_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for B-Type instruction (must be "
+                                   & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
+                            severity failure;
                         entry := bltu_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -586,6 +726,10 @@ package body mem_pack is
                 when BGEU_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_b_type'low) and (imm <= imm_b_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for B-Type instruction (must be "
+                                   & integer'image(imm_b_type'low) & " to " & integer'image(imm_b_type'high) & ")"
+                            severity failure;
                         entry := bgeu_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -596,6 +740,10 @@ package body mem_pack is
                 when JAL_mnemonic =>
 
                     if (r1_set and imm_set) then
+                        assert (imm >= imm_j_type'low) and (imm <= imm_j_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for J-Type instruction (must be "
+                                   & integer'image(imm_j_type'low) & " to " & integer'image(imm_j_type'high) & ")"
+                            severity failure;
                         entry := jal_code(r1, imm);
                     else
                         assert FALSE
@@ -606,6 +754,10 @@ package body mem_pack is
                 when JALR_mnemonic =>
 
                     if (r1_set and imm_set and r2_set) then
+                        assert (imm >= imm_i_type'low) and (imm <= imm_i_type'high)
+                            report "Integer " & integer'image(imm) & " out of range for I-Type instruction (must be "
+                                   & integer'image(imm_i_type'low) & " to " & integer'image(imm_i_type'high) & ")"
+                            severity failure;
                         entry := jalr_code(r1, r2, imm);
                     else
                         assert FALSE
@@ -635,7 +787,7 @@ package body mem_pack is
 
     function hex_val (
         c : character
-    ) return natural is
+    ) return hex_digit_type is
     begin
 
         case c is
@@ -733,8 +885,8 @@ package body mem_pack is
     end function hex_val;
 
     function to_imm (
-        s : string(1 to 5)
-    ) return integer is
+        s : asm_imm_string
+    ) return asm_imm_type is
 
         variable v : natural := 0;
 
@@ -751,8 +903,27 @@ package body mem_pack is
     end function to_imm;
 
     function to_reg_type (
-        s : string(1 to 4)
+        s : asm_reg_string
     ) return reg_type is
+
+        variable value : reg_type;
+        variable valid : boolean;
+
+    begin
+
+        decode_register(s, value, valid);
+
+        if (not valid) then
+            return x00;
+        end if;
+
+        return value;
+
+    end function to_reg_type;
+
+    function find_register (
+        s : asm_reg_string
+    ) return bit_vector is
     begin
 
         case (s) is
@@ -1019,12 +1190,10 @@ package body mem_pack is
 
             when others =>
 
-                assert false
-                    report "Invalid register name: " & s
-                    severity failure;
+                return "";
 
         end case;
 
-    end function to_reg_type;
+    end function find_register;
 
 end package body mem_pack;

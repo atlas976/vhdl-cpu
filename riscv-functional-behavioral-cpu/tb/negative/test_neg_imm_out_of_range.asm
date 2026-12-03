@@ -1,0 +1,3 @@
+@00000
+ORI   x01 x01 #00FFC
+EBREAK

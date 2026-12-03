@@ -13,16 +13,16 @@ always verify against identical expectations. Keep this file next to
 run_tb_tests.py.
 
 Requirements:
-  * Vivado's bin directory on PATH first, e.g.
-        source /opt/Xilinx/Vivado/<version>/settings64.sh        (Linux)
-        set PATH=C:\\Xilinx\\Vivado\\<version>\\bin;%PATH%         (Windows)
-    (or export XILINX_VIVADO=/path/to/Vivado/<version>)
+  * Python 3 and Vivado with the simulator tools installed.
+  * On Windows, Vivado is detected automatically. Set XILINX_VIVADO to
+    the directory containing Vivado's bin folder to select an installation.
+  * On Linux, source Vivado's settings64.sh or set XILINX_VIVADO.
   * Vivado tool startup is slower than nvc: expect roughly 15-40 s per test.
 
 Negative tests abort via `severity failure` at simulation start; xsim stops
 and exits nonzero, which is classified as "expected abort".
 
-Usage:  python3 run_tb_tests_vivado.py
+Usage:  python run_tb_tests_vivado.py (Windows) or python3 run_tb_tests_vivado.py
 """
 
 import os
@@ -36,28 +36,90 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 from run_tb_tests import (                                    # noqa: E402
     BASE, RISCV, TB, TRACE, SOURCES,
-    EXPECT_FAIL, ABORT_MSG, check_trace, dump_trace, set_init_file,
+    EXPECT_FAIL, ABORT_MSG, archive_trace, check_trace, dump_trace, set_init_file,
 )
 
 # --------------------------------------------------------------------------
 # Vivado tool locations and knobs
 # --------------------------------------------------------------------------
 
-def find_tool(name):
-    exe = shutil.which(name)
-    if exe:
-        return exe
-    xv = os.environ.get("XILINX_VIVADO")          # set by settings64.sh
-    if xv:
-        # shutil.which resolves .bat/.exe via PATHEXT on Windows, so this
-        # picks the right launcher instead of the Unix xvhdl shell script
-        return shutil.which(name, path=str(pathlib.Path(xv) / "bin"))
-    return None
+TOOL_NAMES = ("xvhdl", "xelab", "xsim")
 
 
-XVHDL = find_tool("xvhdl")
-XELAB = find_tool("xelab")
-XSIM  = find_tool("xsim")
+def registered_vivado_roots():
+    import winreg
+
+    uninstall_key = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
+    for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+        for view in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):
+            try:
+                with winreg.OpenKey(hive, uninstall_key, 0, winreg.KEY_READ | view) as products:
+                    for index in range(winreg.QueryInfoKey(products)[0]):
+                        try:
+                            key = winreg.EnumKey(products, index)
+                            with winreg.OpenKey(products, key) as product:
+                                name = winreg.QueryValueEx(product, "DisplayName")[0]
+                                if not isinstance(name, str) or "vivado" not in name.casefold():
+                                    continue
+                                location = winreg.QueryValueEx(product, "InstallLocation")[0]
+                        except OSError:
+                            continue
+                        if isinstance(location, str) and location.strip():
+                            yield pathlib.Path(os.path.expandvars(location.strip().strip('"')))
+            except OSError:
+                continue
+
+
+def windows_vivado_bins():
+    drives = getattr(os, "listdrives", lambda: [os.environ.get("SystemDrive", "C:") + "\\"])
+    parents = (pathlib.Path(drive) for drive in drives())
+    common_roots = [parent / label for parent in parents for label in ("AMDDesignTools", "Xilinx", "AMD")]
+    if os.environ.get("ProgramFiles"):
+        program_files = pathlib.Path(os.environ["ProgramFiles"])
+        common_roots.extend(program_files / label for label in ("AMDDesignTools", "Xilinx", "AMD"))
+
+    roots = dict.fromkeys([*registered_vivado_roots(), *common_roots])
+    # Older installers use Vivado/<version>, newer ones use <version>/Vivado.
+    for root in roots:
+        yield root / "bin"
+        for layout in ("20??.*/Vivado/bin", "Vivado/20??.*/bin", "20??.*/bin"):
+            try:
+                yield from sorted(root.glob(layout), reverse=True)
+            except OSError:
+                continue
+
+
+def tools_in(directory):
+    if os.name != "nt":
+        return tuple(shutil.which(name, path=str(directory)) for name in TOOL_NAMES)
+
+    tools = []
+    for name in TOOL_NAMES:
+        launchers = (directory / (name + ext) for ext in (".bat", ".exe", ".cmd"))
+        tools.append(next((str(file) for file in launchers if file.is_file()), None))
+    return tuple(tools)
+
+
+def find_vivado_tools():
+    if os.environ.get("XILINX_VIVADO"):
+        tools = tools_in(pathlib.Path(os.environ["XILINX_VIVADO"]) / "bin")
+        if all(tools):
+            return tools
+
+    tools = tuple(shutil.which(name) for name in TOOL_NAMES)
+    if all(tools) and (os.name != "nt" or len({pathlib.Path(tool).parent for tool in tools}) == 1):
+        return tools
+
+    if os.name == "nt":
+        for directory in windows_vivado_bins():
+            tools = tools_in(directory)
+            if all(tools):
+                return tools
+
+    return (None, None, None)
+
+
+XVHDL, XELAB, XSIM = find_vivado_tools()
 
 # xelab top unit: entity(architecture) in src/RISCV.vhd. Plain "riscv" works
 # (single architecture) and is safe with the .bat argument parsing on
@@ -78,10 +140,15 @@ ARTIFACT_GLOBS = ["*.wdb", "*.pb", "xvhdl.jou", "xvhdl.log",
 
 def run_step(cmd, timeout):
     """Run one Vivado CLI step in the repo root. Returns (rc, output)."""
+    env = None
+    if os.name == "nt":
+        tool_dir = pathlib.Path(cmd[0]).resolve().parent
+        if tool_dir.name.casefold() == "bin":
+            env = dict(os.environ, XILINX_VIVADO=str(tool_dir.parent))
     try:
         proc = subprocess.run(
             cmd, cwd=BASE, timeout=timeout, capture_output=True, text=True,
-            errors="replace",
+            errors="replace", env=env,
         )
         return proc.returncode, proc.stdout + proc.stderr
     except subprocess.TimeoutExpired:
@@ -107,8 +174,7 @@ def run_one(asm_path):
     # stale trace from the previous test must not leak into this one
     TRACE.unlink(missing_ok=True)
 
-    # --2008 is required: the sources use VHDL-2008 (to_hex_string,
-    # to_binary_string); xvhdl would otherwise default to VHDL-1993
+    # xvhdl defaults to VHDL-1993; the sources use VHDL-2008.
     rc, out = run_step([XVHDL, "--2008"] + [str(s) for s in SOURCES],
                        TIMEOUT_COMPILE_S)
     if rc != 0 or rc is None:
@@ -125,10 +191,10 @@ def run_one(asm_path):
 def main() -> int:
     if not (XVHDL and XELAB and XSIM):
         print("Vivado simulator tools not found: xvhdl / xelab / xsim")
-        print("Put the Vivado 'bin' directory on PATH first, e.g.")
-        print("    source /opt/Xilinx/Vivado/<version>/settings64.sh")
-        print("or export XILINX_VIVADO=/path/to/Vivado/<version>")
+        print("Set XILINX_VIVADO to the installation directory containing Vivado's bin folder.")
         return 1
+
+    print(f"Using Vivado simulator from {pathlib.Path(XVHDL).parent}", flush=True)
 
     asm_files = sorted(TB.rglob("*.asm"))
     if not asm_files:
@@ -144,6 +210,7 @@ def main() -> int:
             print(f"--- {rel} " + "-" * max(1, 50 - len(rel)))
             set_init_file(asm)
             rc, out, stage = run_one(asm)
+            archive_trace(rel)
             expected_fail = rel in EXPECT_FAIL
 
             missing = []
