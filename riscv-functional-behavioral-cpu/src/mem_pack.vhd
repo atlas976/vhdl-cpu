@@ -61,6 +61,31 @@ end package mem_pack;
 
 package body mem_pack is
 
+    function find_register (
+        s : string(1 to 4)
+    ) return bit_vector;
+
+    procedure decode_register (
+        s     : in string(1 to 4);
+        value : out reg_type;
+        valid : out boolean
+    ) is
+
+        constant bits : bit_vector := find_register(s);
+
+    begin
+
+        valid := bits'length = regaddrsize;
+
+        if (valid) then
+            value := bits;
+        else
+            report "Invalid register name: " & s
+                severity failure;
+        end if;
+
+    end procedure decode_register;
+
     impure function init_memory (
         filename : string
     ) return mem_type is
@@ -75,6 +100,7 @@ package body mem_pack is
         variable r1           : reg_type;
         variable r2           : reg_type;
         variable r3           : reg_type;
+        variable parsed_reg   : reg_type;
         variable r1_set       : boolean;
         variable r2_set       : boolean;
         variable r3_set       : boolean;
@@ -117,6 +143,7 @@ package body mem_pack is
                                 assert FALSE
                                     report "Address out of range for Address Space up to " & integer'image(addr_type'high)
                                     severity failure;
+                                return mem;
                             elsif (a <= (2 ** MemoryAddrSize) / 2) then
                                 constants := false;
                             end if;
@@ -153,6 +180,7 @@ package body mem_pack is
                                 assert FALSE
                                     report "Address out of range for Address Space up to " & integer'image(addr_type'high)
                                     severity failure;
+                                return mem;
                             elsif (a > (2 ** MemoryAddrSize) / 2) then
                                 constants := true;
                             end if;
@@ -168,16 +196,20 @@ package body mem_pack is
                             read(l, v(2 to 4), success); assert success
                                 report "Reading line failed , probably wrong format"
                                 severity failure;
+                            decode_register(v(1 to 4), parsed_reg, success);
+                            if (not success) then
+                                return mem;
+                            end if;
                             if (r1_set) then
                                 if (r2_set) then
-                                    r3     := to_reg_type(v(1 to 4));
+                                    r3     := parsed_reg;
                                     r3_set := TRUE;
                                 else
-                                    r2     := to_reg_type(v(1 to 4));
+                                    r2     := parsed_reg;
                                     r2_set := TRUE;
                                 end if;
                             else
-                                r1     := to_reg_type(v(1 to 4));
+                                r1     := parsed_reg;
                                 r1_set := TRUE;
                             end if;
                         else
@@ -753,6 +785,25 @@ package body mem_pack is
     function to_reg_type (
         s : string(1 to 4)
     ) return reg_type is
+
+        variable value : reg_type;
+        variable valid : boolean;
+
+    begin
+
+        decode_register(s, value, valid);
+
+        if (not valid) then
+            return x00;
+        end if;
+
+        return value;
+
+    end function to_reg_type;
+
+    function find_register (
+        s : string(1 to 4)
+    ) return bit_vector is
     begin
 
         case (s) is
@@ -1019,12 +1070,10 @@ package body mem_pack is
 
             when others =>
 
-                assert false
-                    report "Invalid register name: " & s
-                    severity failure;
+                return "";
 
         end case;
 
-    end function to_reg_type;
+    end function find_register;
 
 end package body mem_pack;

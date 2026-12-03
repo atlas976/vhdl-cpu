@@ -21,10 +21,10 @@ import sys
 # Configuration
 # --------------------------------------------------------------------------
 
-BASE     = pathlib.Path(__file__).resolve().parent          # repo root (vhdl-cpu)
-PROJECT  = BASE / "riscv-functional-behavioral-cpu"
+TB       = pathlib.Path(__file__).resolve().parent
+PROJECT  = TB.parent
+BASE     = PROJECT.parent
 SRC      = PROJECT / "src"
-TB       = PROJECT / "tb"
 RISCV    = SRC / "RISCV.vhd"
 
 # Source files in analysis order (packages first, top level last).
@@ -515,6 +515,15 @@ INIT_RE = re.compile(r'init_memory\("[^"]*"\)')
 TRACE = BASE / "trace.txt"
 
 
+def archive_trace(rel: str) -> None:
+    if not TRACE.is_file():
+        return
+
+    destination = (TB / "traces" / rel).with_suffix(".txt")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(TRACE, destination)
+
+
 def check_trace(rel: str) -> list:
     """Verify expected trace.txt lines for a test. Returns problem list."""
     if not TRACE.exists():
@@ -612,6 +621,7 @@ def main() -> int:
             print(f"--- {rel} " + "-" * max(1, 50 - len(rel)))
             set_init_file(asm)
             rc, out = run_one(asm)
+            archive_trace(rel)
             expected_fail = rel in EXPECT_FAIL
 
             missing = []

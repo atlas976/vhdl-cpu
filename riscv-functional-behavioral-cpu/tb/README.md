@@ -1,13 +1,16 @@
 # Test Suite
 
-From the repository root, run `python3 run_tb_tests.py` to use NVC.
+From this directory, run `python3 run_tb_tests.py` to use NVC.
 Expected RD values below are 32-bit hex.
 
 On Windows, run `python run_tb_tests_vivado.py` (or `py -3 run_tb_tests_vivado.py`)
-from the repository root. The script finds Vivado's simulator tools on PATH,
+from this directory. The script finds Vivado's simulator tools on PATH,
 in registered Vivado installations, or in standard installation directories.
 To select a specific installation, set `XILINX_VIVADO` to the directory that
 contains its `bin` folder. Both runners use the same expected trace tables.
+
+From the repository root, prefix the script name with
+`riscv-functional-behavioral-cpu/tb/` to run either script.
 
 ## alu/ — arithmetic and logic
 

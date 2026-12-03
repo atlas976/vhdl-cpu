@@ -33,7 +33,7 @@ begin
         --! !! add range later here
         file     f            : text open write_mode is "trace.txt";
         variable l            : line;
-        variable memory       : mem_type      := init_memory("riscv-functional-behavioral-cpu/tb/test_.asm");
+        variable memory       : mem_type;
         variable reg          : reg_file_type := (others => (others => '0'));
         variable instr        : busdatatype   := (others => '0');
         variable op           : optype        := (others => '0');
@@ -53,6 +53,7 @@ begin
 
     begin
 
+        memory := init_memory("riscv-functional-behavioral-cpu/tb/test_.asm");
         print_header(f => f);
 
         while execute loop

@@ -36,7 +36,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 from run_tb_tests import (                                    # noqa: E402
     BASE, RISCV, TB, TRACE, SOURCES,
-    EXPECT_FAIL, ABORT_MSG, check_trace, dump_trace, set_init_file,
+    EXPECT_FAIL, ABORT_MSG, archive_trace, check_trace, dump_trace, set_init_file,
 )
 
 # --------------------------------------------------------------------------
@@ -210,6 +210,7 @@ def main() -> int:
             print(f"--- {rel} " + "-" * max(1, 50 - len(rel)))
             set_init_file(asm)
             rc, out, stage = run_one(asm)
+            archive_trace(rel)
             expected_fail = rel in EXPECT_FAIL
 
             missing = []
