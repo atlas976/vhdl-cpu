@@ -323,7 +323,7 @@ end package inst_execute_pack;
 
 package body inst_execute_pack is
 
-    -- Register-Index-Helper / Shamt-Converter ----------------------------------
+    -- Register-Index-Helper / Shamt-Converter / Register-Write-Helper ----------------------------------
 
     function idx (
         r : reg_type
@@ -343,6 +343,19 @@ package body inst_execute_pack is
 
     end function shamt;
 
+    procedure write_reg (
+        reg  : inout reg_file_type;
+        rd   : in reg_type;
+        valu : in BusDataType
+    ) is
+    begin
+
+        if (rd /= x00) then
+            reg(idx(rd)) := valu;
+        end if;
+
+    end procedure write_reg;
+
     -- Loads (I-Type) ---------------------------------------------------------
 
     procedure exec_lb (
@@ -359,23 +372,29 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
+
         case mem_addr mod INSTR_BYTES is
 
             when 0 =>
 
-                reg(idx(rd)) := bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(7 downto 0)), 32));
+                write_reg(reg, rd, bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(7 downto 0)), 32)));
 
             when 1 =>
 
-                reg(idx(rd)) := bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(15 downto 8)), 32));
+                write_reg(reg, rd, bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(15 downto 8)), 32)));
 
             when 2 =>
 
-                reg(idx(rd)) := bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(23 downto 16)), 32));
+                write_reg(reg, rd, bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(23 downto 16)), 32)));
 
             when 3 =>
 
-                reg(idx(rd)) := bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(31 downto 24)), 32));
+                write_reg(reg, rd, bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(31 downto 24)), 32)));
 
             when others =>
 
@@ -401,15 +420,21 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
+
         case mem_addr mod INSTR_BYTES is
 
             when 0 =>
 
-                reg(idx(rd)) := bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(15 downto 0)), 32));
+                write_reg(reg, rd, bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(15 downto 0)), 32)));
 
             when 2 =>
 
-                reg(idx(rd)) := bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(31 downto 16)), 32));
+                write_reg(reg, rd, bit_vector(resize(signed(memory(mem_addr / INSTR_BYTES)(31 downto 16)), 32)));
 
             when others =>
 
@@ -435,11 +460,17 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
+
         case mem_addr mod INSTR_BYTES is
 
             when 0 =>
 
-                reg(idx(rd)) := memory(mem_addr / INSTR_BYTES);
+                write_reg(reg, rd, memory(mem_addr / INSTR_BYTES));
 
             when others =>
 
@@ -465,23 +496,29 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
+
         case mem_addr mod INSTR_BYTES is
 
             when 0 =>
 
-                reg(idx(rd)) := bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(7 downto 0)), 32));
+                write_reg(reg, rd, bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(7 downto 0)), 32)));
 
             when 1 =>
 
-                reg(idx(rd)) := bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(15 downto 8)), 32));
+                write_reg(reg, rd, bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(15 downto 8)), 32)));
 
             when 2 =>
 
-                reg(idx(rd)) := bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(23 downto 16)), 32));
+                write_reg(reg, rd, bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(23 downto 16)), 32)));
 
             when 3 =>
 
-                reg(idx(rd)) := bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(31 downto 24)), 32));
+                write_reg(reg, rd, bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(31 downto 24)), 32)));
 
             when others =>
 
@@ -507,15 +544,21 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
+
         case mem_addr mod INSTR_BYTES is
 
             when 0 =>
 
-                reg(idx(rd)) := bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(15 downto 0)), 32));
+                write_reg(reg, rd, bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(15 downto 0)), 32)));
 
             when 2 =>
 
-                reg(idx(rd)) := bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(31 downto 16)), 32));
+                write_reg(reg, rd, bit_vector(resize(unsigned(memory(mem_addr / INSTR_BYTES)(31 downto 16)), 32)));
 
             when others =>
 
@@ -542,6 +585,12 @@ package body inst_execute_pack is
     begin
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
+
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
 
         case mem_addr mod INSTR_BYTES is
 
@@ -585,6 +634,12 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
+
         case mem_addr mod INSTR_BYTES is
 
             when 0 =>
@@ -619,6 +674,12 @@ package body inst_execute_pack is
 
         mem_addr := to_integer(signed(reg(idx(rs1)))) + imm;
 
+        if ((mem_addr < 0) or (mem_addr >= 2 ** AddrSize)) then
+            assert FALSE
+                report "Memory address out of range"
+                severity failure;
+        end if;
+
         case mem_addr mod INSTR_BYTES is
 
             when 0 =>
@@ -645,7 +706,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        reg(idx(rd)) := bit_vector(unsigned(reg(idx(rs1))) + unsigned(reg(idx(rs2))));
+        write_reg(reg, rd, bit_vector(unsigned(reg(idx(rs1))) + unsigned(reg(idx(rs2)))));
 
     end procedure exec_add;
 
@@ -657,7 +718,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        reg(idx(rd)) := bit_vector(unsigned(reg(idx(rs1))) - unsigned(reg(idx(rs2))));
+        write_reg(reg, rd, bit_vector(unsigned(reg(idx(rs1))) - unsigned(reg(idx(rs2)))));
 
     end procedure exec_sub;
 
@@ -669,7 +730,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        reg(idx(rd)) := reg(idx(rs1)) xor reg(idx(rs2));
+        write_reg(reg, rd, reg(idx(rs1)) xor reg(idx(rs2)));
 
     end procedure exec_xor;
 
@@ -681,7 +742,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        reg(idx(rd)) := reg(idx(rs1)) or reg(idx(rs2));
+        write_reg(reg, rd, reg(idx(rs1)) or reg(idx(rs2)));
 
     end procedure exec_or;
 
@@ -693,7 +754,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        reg(idx(rd)) := reg(idx(rs1)) and reg(idx(rs2));
+        write_reg(reg, rd, reg(idx(rs1)) and reg(idx(rs2)));
 
     end procedure exec_and;
 
@@ -705,7 +766,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        reg(idx(rd)) := bit_vector(shift_left(unsigned(reg(idx(rs1))), shamt(reg(idx(rs2)))));
+        write_reg(reg, rd, bit_vector(shift_left(unsigned(reg(idx(rs1))), shamt(reg(idx(rs2))))));
 
     end procedure exec_sll;
 
@@ -717,7 +778,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        reg(idx(rd)) := bit_vector(shift_right(unsigned(reg(idx(rs1))), shamt(reg(idx(rs2)))));
+        write_reg(reg, rd, bit_vector(shift_right(unsigned(reg(idx(rs1))), shamt(reg(idx(rs2))))));
 
     end procedure exec_srl;
 
@@ -729,7 +790,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        reg(idx(rd)) := bit_vector(shift_right(signed(reg(idx(rs1))), shamt(reg(idx(rs2)))));
+        write_reg(reg, rd, bit_vector(shift_right(signed(reg(idx(rs1))), shamt(reg(idx(rs2))))));
 
     end procedure exec_sra;
 
@@ -742,9 +803,9 @@ package body inst_execute_pack is
     begin
 
         if (signed(reg(idx(rs1))) < signed(reg(idx(rs2)))) then
-            reg(idx(rd)) := (0 => '1', others => '0');
+            write_reg(reg, rd, (0 => '1', others => '0'));
         else
-            reg(idx(rd)) := (others => '0');
+            write_reg(reg, rd, (others => '0'));
         end if;
 
     end procedure exec_slt;
@@ -758,9 +819,9 @@ package body inst_execute_pack is
     begin
 
         if (unsigned(reg(idx(rs1))) < unsigned(reg(idx(rs2)))) then
-            reg(idx(rd)) := (0 => '1', others => '0');
+            write_reg(reg, rd, (0 => '1', others => '0'));
         else
-            reg(idx(rd)) := (others => '0');
+            write_reg(reg, rd, (others => '0'));
         end if;
 
     end procedure exec_sltu;
@@ -775,7 +836,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement ADDI
+        write_reg(reg, rd, bit_vector(unsigned(reg(idx(rs1))) + unsigned(to_signed(imm, RegDataSize))));
 
     end procedure exec_addi;
 
@@ -787,7 +848,11 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement SLTI
+        if (signed(reg(idx(rs1))) < imm) then
+            write_reg(reg, rd, (0 => '1', others => '0'));
+        else
+            write_reg(reg, rd, (others => '0'));
+        end if;
 
     end procedure exec_slti;
 
@@ -799,7 +864,11 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement SLTIU
+        if (unsigned(reg(idx(rs1))) < unsigned(to_signed(imm, RegDataSize))) then
+            write_reg(reg, rd, (0 => '1', others => '0'));
+        else
+            write_reg(reg, rd, (others => '0'));
+        end if;
 
     end procedure exec_sltiu;
 
@@ -811,7 +880,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement XORI
+        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) xor to_signed(imm, RegDataSize)));
 
     end procedure exec_xori;
 
@@ -823,7 +892,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement ORI
+        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) or to_signed(imm, RegDataSize)));
 
     end procedure exec_ori;
 
@@ -835,7 +904,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement ANDI
+        write_reg(reg, rd, bit_vector(signed(reg(idx(rs1))) and to_signed(imm, RegDataSize)));
 
     end procedure exec_andi;
 
@@ -849,7 +918,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement SLLI
+        write_reg(reg, rd, bit_vector(shift_left(unsigned(reg(idx(rs1))), to_integer(unsigned(shamt)))));
 
     end procedure exec_slli;
 
@@ -861,7 +930,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement SRLI
+        write_reg(reg, rd, bit_vector(shift_right(unsigned(reg(idx(rs1))), to_integer(unsigned(shamt)))));
 
     end procedure exec_srli;
 
@@ -873,7 +942,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement SRAI
+        write_reg(reg, rd, bit_vector(shift_right(signed(reg(idx(rs1))), to_integer(unsigned(shamt)))));
 
     end procedure exec_srai;
 
@@ -886,7 +955,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement LUI
+        write_reg(reg, rd, imm);
 
     end procedure exec_lui;
 
@@ -898,7 +967,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement AUIPC
+        write_reg(reg, rd, bit_vector(to_unsigned(instr_pc, RegDataSize) + unsigned(imm)));
 
     end procedure exec_auipc;
 
@@ -914,7 +983,9 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement BEQ
+        if (reg(idx(rs1)) = reg(idx(rs2))) then
+            pc := instr_pc + imm;
+        end if;
 
     end procedure exec_beq;
 
@@ -928,7 +999,9 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement BNE
+        if not(reg(idx(rs1)) = reg(idx(rs2))) then
+            pc := instr_pc + imm;
+        end if;
 
     end procedure exec_bne;
 
@@ -942,7 +1015,9 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement BLT
+        if (signed(reg(idx(rs1))) < signed(reg(idx(rs2)))) then
+            pc := instr_pc + imm;
+        end if;
 
     end procedure exec_blt;
 
@@ -956,7 +1031,9 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement BGE
+        if (signed(reg(idx(rs1))) >= signed(reg(idx(rs2)))) then
+            pc := instr_pc + imm;
+        end if;
 
     end procedure exec_bge;
 
@@ -970,7 +1047,9 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement BLTU
+        if (unsigned(reg(idx(rs1))) < unsigned(reg(idx(rs2)))) then
+            pc := instr_pc + imm;
+        end if;
 
     end procedure exec_bltu;
 
@@ -984,7 +1063,9 @@ package body inst_execute_pack is
     ) is
     begin
 
-        null; -- TODO: implement BGEU
+        if (unsigned(reg(idx(rs1))) >= unsigned(reg(idx(rs2)))) then
+            pc := instr_pc + imm;
+        end if;
 
     end procedure exec_bgeu;
 
@@ -999,8 +1080,8 @@ package body inst_execute_pack is
     ) is
     begin
 
-        reg(to_integer(unsigned(rd))) := bit_vector(to_signed(pc, RegDataSize));
-        pc                            := instr_pc + (imm * instr_bytes);
+        write_reg(reg, rd, bit_vector(to_signed(pc, RegDataSize)));
+        pc := instr_pc + imm;
 
     end procedure exec_jal;
 
@@ -1012,9 +1093,23 @@ package body inst_execute_pack is
         pc       : inout natural;
         reg      : inout reg_file_type
     ) is
+
+        variable pc_temp : unsigned(RegDataSize - 1 downto 0);
+
     begin
 
-        null; -- TODO: implement JALR
+        pc_temp    := unsigned(reg(idx(rs1))) + unsigned(to_signed(imm, RegDataSize));
+        pc_temp(0) := '0';
+
+        if (pc_temp >= 2 ** AddrSize) then
+            assert FALSE
+                report "JALR target out of range"
+                severity failure;
+        end if;
+
+        pc := to_integer(pc_temp(AddrSize - 1 downto 0));
+
+        write_reg(reg, rd, bit_vector(to_signed(instr_pc + INSTR_BYTES, RegDataSize)));
 
     end procedure exec_jalr;
 
@@ -1025,7 +1120,7 @@ package body inst_execute_pack is
     ) is
     begin
 
-        execute := false; -- TODO: implement EBREAK
+        execute := false;
 
     end procedure exec_ebreak;
 

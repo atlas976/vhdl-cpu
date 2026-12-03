@@ -388,7 +388,7 @@ package body inst_encoding_pack is
 
     begin
 
-        return imm_bv(31 downto 12) & rd & opcode;
+        return imm_bv(19 downto 0) & rd & opcode;
 
     end function encode_u_type;
 

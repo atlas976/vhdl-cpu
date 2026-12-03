@@ -1,0 +1,4 @@
+@00000
+LUI   x01 #FFFFF
+LW    x02 x01 #00000
+EBREAK
