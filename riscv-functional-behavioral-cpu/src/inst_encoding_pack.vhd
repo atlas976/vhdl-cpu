@@ -86,37 +86,37 @@ package inst_encoding_pack is
     function addi_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type;
 
     function xori_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type;
 
     function ori_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type;
 
     function andi_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type;
 
     function slti_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type;
 
     function sltiu_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type;
 
     --------------------------------------------------------------------------------------
@@ -126,19 +126,19 @@ package inst_encoding_pack is
     function slli_code (
         rd    : reg_type;
         rs1   : reg_type;
-        shamt : integer
+        shamt : shamt_type_int
     ) return bus_data_type;
 
     function srli_code (
         rd    : reg_type;
         rs1   : reg_type;
-        shamt : integer
+        shamt : shamt_type_int
     ) return bus_data_type;
 
     function srai_code (
         rd    : reg_type;
         rs1   : reg_type;
-        shamt : integer
+        shamt : shamt_type_int
     ) return bus_data_type;
 
     -------------------------------------------------------------------------------------
@@ -148,31 +148,31 @@ package inst_encoding_pack is
     function lb_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type;
 
     function lh_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type;
 
     function lw_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type;
 
     function lbu_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type;
 
     function lhu_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type;
 
     -------------------------------------------------------------------------------------
@@ -182,7 +182,7 @@ package inst_encoding_pack is
     function jalr_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type;
 
     function ebreak_code return bus_data_type;
@@ -194,19 +194,19 @@ package inst_encoding_pack is
     function sb_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_s_type
     ) return bus_data_type;
 
     function sh_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_s_type
     ) return bus_data_type;
 
     function sw_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_s_type
     ) return bus_data_type;
 
     -------------------------------------------------------------------------------------
@@ -216,37 +216,37 @@ package inst_encoding_pack is
     function beq_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_b_type
     ) return bus_data_type;
 
     function bne_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_b_type
     ) return bus_data_type;
 
     function blt_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_b_type
     ) return bus_data_type;
 
     function bge_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_b_type
     ) return bus_data_type;
 
     function bltu_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_b_type
     ) return bus_data_type;
 
     function bgeu_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_b_type
     ) return bus_data_type;
 
     -------------------------------------------------------------------------------------
@@ -255,7 +255,7 @@ package inst_encoding_pack is
 
     function jal_code (
         rd  : reg_type;
-        imm : integer
+        imm : imm_j_type
     ) return bus_data_type;
 
     -------------------------------------------------------------------------------------
@@ -264,12 +264,12 @@ package inst_encoding_pack is
 
     function lui_code (
         rd  : reg_type;
-        imm : integer
+        imm : asm_imm_type
     ) return bus_data_type;
 
     function auipc_code (
         rd  : reg_type;
-        imm : integer
+        imm : asm_imm_type
     ) return bus_data_type;
 
 -------------------------------------------------------------------------------------
@@ -301,7 +301,7 @@ package body inst_encoding_pack is
     -- I-Type ---------------------------------------------------------------------------
 
     function encode_i_type (
-        imm    : integer;
+        imm    : imm_i_type;
         rs1    : reg_type;
         funct3 : func3_type;
         rd     : reg_type;
@@ -322,7 +322,7 @@ package body inst_encoding_pack is
 
     function encode_shift_i_type (
         funct7 : func7_type;
-        shamt  : integer;
+        shamt  : shamt_type_int;
         rs1    : reg_type;
         funct3 : func3_type;
         rd     : reg_type;
@@ -339,7 +339,7 @@ package body inst_encoding_pack is
     -- S-Type ---------------------------------------------------------------------------
 
     function encode_s_type (
-        imm    : integer;
+        imm    : imm_s_type;
         rs2    : reg_type;
         rs1    : reg_type;
         funct3 : func3_type;
@@ -359,7 +359,7 @@ package body inst_encoding_pack is
     -- B-Type ---------------------------------------------------------------------------
 
     function encode_b_type (
-        imm    : integer;
+        imm    : imm_b_type;
         rs2    : reg_type;
         rs1    : reg_type;
         funct3 : func3_type;
@@ -379,7 +379,7 @@ package body inst_encoding_pack is
     -- U-Type ---------------------------------------------------------------------------
 
     function encode_u_type (
-        imm    : integer;
+        imm    : asm_imm_type;
         rd     : reg_type;
         opcode : op_type
     ) return bus_data_type is
@@ -397,7 +397,7 @@ package body inst_encoding_pack is
     -- J-Type ---------------------------------------------------------------------------
 
     function encode_j_type (
-        imm    : integer;
+        imm    : imm_j_type;
         rd     : reg_type;
         opcode : op_type
     ) return bus_data_type is
@@ -531,7 +531,7 @@ package body inst_encoding_pack is
     function addi_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type is
     begin
 
@@ -542,7 +542,7 @@ package body inst_encoding_pack is
     function xori_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type is
     begin
 
@@ -553,7 +553,7 @@ package body inst_encoding_pack is
     function ori_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type is
     begin
 
@@ -564,7 +564,7 @@ package body inst_encoding_pack is
     function andi_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type is
     begin
 
@@ -575,7 +575,7 @@ package body inst_encoding_pack is
     function slti_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type is
     begin
 
@@ -586,7 +586,7 @@ package body inst_encoding_pack is
     function sltiu_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type is
     begin
 
@@ -601,7 +601,7 @@ package body inst_encoding_pack is
     function slli_code (
         rd    : reg_type;
         rs1   : reg_type;
-        shamt : integer
+        shamt : shamt_type_int
     ) return bus_data_type is
     begin
 
@@ -612,7 +612,7 @@ package body inst_encoding_pack is
     function srli_code (
         rd    : reg_type;
         rs1   : reg_type;
-        shamt : integer
+        shamt : shamt_type_int
     ) return bus_data_type is
     begin
 
@@ -623,7 +623,7 @@ package body inst_encoding_pack is
     function srai_code (
         rd    : reg_type;
         rs1   : reg_type;
-        shamt : integer
+        shamt : shamt_type_int
     ) return bus_data_type is
     begin
 
@@ -638,7 +638,7 @@ package body inst_encoding_pack is
     function lb_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type is
     begin
 
@@ -649,7 +649,7 @@ package body inst_encoding_pack is
     function lh_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type is
     begin
 
@@ -660,7 +660,7 @@ package body inst_encoding_pack is
     function lw_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type is
     begin
 
@@ -671,7 +671,7 @@ package body inst_encoding_pack is
     function lbu_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type is
     begin
 
@@ -682,7 +682,7 @@ package body inst_encoding_pack is
     function lhu_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type is
     begin
 
@@ -697,7 +697,7 @@ package body inst_encoding_pack is
     function jalr_code (
         rd  : reg_type;
         rs1 : reg_type;
-        imm : integer
+        imm : imm_i_type
     ) return bus_data_type is
     begin
 
@@ -719,7 +719,7 @@ package body inst_encoding_pack is
     function sb_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_s_type
     ) return bus_data_type is
     begin
 
@@ -730,7 +730,7 @@ package body inst_encoding_pack is
     function sh_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_s_type
     ) return bus_data_type is
     begin
 
@@ -741,7 +741,7 @@ package body inst_encoding_pack is
     function sw_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_s_type
     ) return bus_data_type is
     begin
 
@@ -756,7 +756,7 @@ package body inst_encoding_pack is
     function beq_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_b_type
     ) return bus_data_type is
     begin
 
@@ -767,7 +767,7 @@ package body inst_encoding_pack is
     function bne_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_b_type
     ) return bus_data_type is
     begin
 
@@ -778,7 +778,7 @@ package body inst_encoding_pack is
     function blt_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_b_type
     ) return bus_data_type is
     begin
 
@@ -789,7 +789,7 @@ package body inst_encoding_pack is
     function bge_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_b_type
     ) return bus_data_type is
     begin
 
@@ -800,7 +800,7 @@ package body inst_encoding_pack is
     function bltu_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_b_type
     ) return bus_data_type is
     begin
 
@@ -811,7 +811,7 @@ package body inst_encoding_pack is
     function bgeu_code (
         rs1 : reg_type;
         rs2 : reg_type;
-        imm : integer
+        imm : imm_b_type
     ) return bus_data_type is
     begin
 
@@ -825,7 +825,7 @@ package body inst_encoding_pack is
 
     function jal_code (
         rd  : reg_type;
-        imm : integer
+        imm : imm_j_type
     ) return bus_data_type is
     begin
 
@@ -839,7 +839,7 @@ package body inst_encoding_pack is
 
     function lui_code (
         rd  : reg_type;
-        imm : integer
+        imm : asm_imm_type
     ) return bus_data_type is
     begin
 
@@ -849,7 +849,7 @@ package body inst_encoding_pack is
 
     function auipc_code (
         rd  : reg_type;
-        imm : integer
+        imm : asm_imm_type
     ) return bus_data_type is
     begin
 

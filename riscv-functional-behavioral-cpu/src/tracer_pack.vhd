@@ -70,7 +70,7 @@ package body tracer_pack is
 
     procedure print_pc (
         l  : inout line;
-        pc : natural
+        pc : pc_type
     ) is
 
     begin
@@ -131,7 +131,7 @@ package body tracer_pack is
 
     function int_to_hex (
         int : integer;
-        width : natural
+        width : hex_width_type
     ) return string is
 
         variable hex : string(1 to width);

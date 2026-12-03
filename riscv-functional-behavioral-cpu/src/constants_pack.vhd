@@ -6,7 +6,6 @@
 
 library ieee;
     use work.defs_pack.all;
---! !! add other packages here later.
 
 ----------------------------------------------------------------------------------
 

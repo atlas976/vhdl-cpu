@@ -21,7 +21,7 @@ package inst_execute_pack is
     procedure exec_lb (
         rd     : in    reg_type;
         rs1    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_i_type;
         reg    : inout reg_file_type;
         memory : in    mem_type
     );
@@ -29,7 +29,7 @@ package inst_execute_pack is
     procedure exec_lh (
         rd     : in    reg_type;
         rs1    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_i_type;
         reg    : inout reg_file_type;
         memory : in    mem_type
     );
@@ -37,7 +37,7 @@ package inst_execute_pack is
     procedure exec_lw (
         rd     : in    reg_type;
         rs1    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_i_type;
         reg    : inout reg_file_type;
         memory : in    mem_type
     );
@@ -45,7 +45,7 @@ package inst_execute_pack is
     procedure exec_lbu (
         rd     : in    reg_type;
         rs1    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_i_type;
         reg    : inout reg_file_type;
         memory : in    mem_type
     );
@@ -53,7 +53,7 @@ package inst_execute_pack is
     procedure exec_lhu (
         rd     : in    reg_type;
         rs1    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_i_type;
         reg    : inout reg_file_type;
         memory : in    mem_type
     );
@@ -63,7 +63,7 @@ package inst_execute_pack is
     procedure exec_sb (
         rs1    : in    reg_type;
         rs2    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_s_type;
         reg    : in    reg_file_type;
         memory : inout mem_type
     );
@@ -71,7 +71,7 @@ package inst_execute_pack is
     procedure exec_sh (
         rs1    : in    reg_type;
         rs2    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_s_type;
         reg    : in    reg_file_type;
         memory : inout mem_type
     );
@@ -79,7 +79,7 @@ package inst_execute_pack is
     procedure exec_sw (
         rs1    : in    reg_type;
         rs2    : in    reg_type;
-        imm    : in    integer;
+        imm    : in    imm_s_type;
         reg    : in    reg_file_type;
         memory : inout mem_type
     );
@@ -161,42 +161,42 @@ package inst_execute_pack is
     procedure exec_addi (
         rd  : in    reg_type;
         rs1 : in    reg_type;
-        imm : in    integer;
+        imm : in    imm_i_type;
         reg : inout reg_file_type
     );
 
     procedure exec_slti (
         rd  : in    reg_type;
         rs1 : in    reg_type;
-        imm : in    integer;
+        imm : in    imm_i_type;
         reg : inout reg_file_type
     );
 
     procedure exec_sltiu (
         rd  : in    reg_type;
         rs1 : in    reg_type;
-        imm : in    integer;
+        imm : in    imm_i_type;
         reg : inout reg_file_type
     );
 
     procedure exec_xori (
         rd  : in    reg_type;
         rs1 : in    reg_type;
-        imm : in    integer;
+        imm : in    imm_i_type;
         reg : inout reg_file_type
     );
 
     procedure exec_ori (
         rd  : in    reg_type;
         rs1 : in    reg_type;
-        imm : in    integer;
+        imm : in    imm_i_type;
         reg : inout reg_file_type
     );
 
     procedure exec_andi (
         rd  : in    reg_type;
         rs1 : in    reg_type;
-        imm : in    integer;
+        imm : in    imm_i_type;
         reg : inout reg_file_type
     );
 
@@ -205,21 +205,21 @@ package inst_execute_pack is
     procedure exec_slli (
         rd    : in    reg_type;
         rs1   : in    reg_type;
-        shamt : in    reg_type;
+        shamt : in    shamt_type;
         reg   : inout reg_file_type
     );
 
     procedure exec_srli (
         rd    : in    reg_type;
         rs1   : in    reg_type;
-        shamt : in    reg_type;
+        shamt : in    shamt_type;
         reg   : inout reg_file_type
     );
 
     procedure exec_srai (
         rd    : in    reg_type;
         rs1   : in    reg_type;
-        shamt : in    reg_type;
+        shamt : in    shamt_type;
         reg   : inout reg_file_type
     );
 
@@ -227,15 +227,15 @@ package inst_execute_pack is
 
     procedure exec_lui (
         rd  : in    reg_type;
-        imm : in    data_type;
+        imm : in    imm_u_type;
         reg : inout reg_file_type
     );
 
     procedure exec_auipc (
         rd       : in    reg_type;
-        imm      : in    data_type;
+        imm      : in    imm_u_type;
         reg      : inout reg_file_type;
-        instr_pc : in    natural
+        instr_pc : in    pc_type
     );
 
     -- Branches (B-Type), imm is the signed byte offset ----------------------
@@ -243,73 +243,73 @@ package inst_execute_pack is
     procedure exec_beq (
         rs1      : in    reg_type;
         rs2      : in    reg_type;
-        imm      : in    integer;
+        imm      : in    imm_b_type;
         reg      : in    reg_file_type;
-        instr_pc : in    natural;
-        pc       : inout natural
+        instr_pc : in    pc_type;
+        pc       : inout pc_type
     );
 
     procedure exec_bne (
         rs1      : in    reg_type;
         rs2      : in    reg_type;
-        imm      : in    integer;
+        imm      : in    imm_b_type;
         reg      : in    reg_file_type;
-        instr_pc : in    natural;
-        pc       : inout natural
+        instr_pc : in    pc_type;
+        pc       : inout pc_type
     );
 
     procedure exec_blt (
         rs1      : in    reg_type;
         rs2      : in    reg_type;
-        imm      : in    integer;
+        imm      : in    imm_b_type;
         reg      : in    reg_file_type;
-        instr_pc : in    natural;
-        pc       : inout natural
+        instr_pc : in    pc_type;
+        pc       : inout pc_type
     );
 
     procedure exec_bge (
         rs1      : in    reg_type;
         rs2      : in    reg_type;
-        imm      : in    integer;
+        imm      : in    imm_b_type;
         reg      : in    reg_file_type;
-        instr_pc : in    natural;
-        pc       : inout natural
+        instr_pc : in    pc_type;
+        pc       : inout pc_type
     );
 
     procedure exec_bltu (
         rs1      : in    reg_type;
         rs2      : in    reg_type;
-        imm      : in    integer;
+        imm      : in    imm_b_type;
         reg      : in    reg_file_type;
-        instr_pc : in    natural;
-        pc       : inout natural
+        instr_pc : in    pc_type;
+        pc       : inout pc_type
     );
 
     procedure exec_bgeu (
         rs1      : in    reg_type;
         rs2      : in    reg_type;
-        imm      : in    integer;
+        imm      : in    imm_b_type;
         reg      : in    reg_file_type;
-        instr_pc : in    natural;
-        pc       : inout natural
+        instr_pc : in    pc_type;
+        pc       : inout pc_type
     );
 
     -- Jumps -------------------------------------------------------------------
 
     procedure exec_jal (
         rd       : in    reg_type;
-        imm      : in    integer;
-        instr_pc : in    natural;
-        pc       : inout natural;
+        imm      : in    imm_j_type;
+        instr_pc : in    pc_type;
+        pc       : inout pc_type;
         reg      : inout reg_file_type
     );
 
     procedure exec_jalr (
         rd       : in    reg_type;
         rs1      : in    reg_type;
-        imm      : in    integer;
-        instr_pc : in    natural;
-        pc       : inout natural;
+        imm      : in    imm_i_type;
+        instr_pc : in    pc_type;
+        pc       : inout pc_type;
         reg      : inout reg_file_type
     );
 
@@ -327,7 +327,7 @@ package body inst_execute_pack is
 
     function idx (
         r : reg_type
-    ) return natural is
+    ) return reg_index_type is
     begin
 
         return to_integer(unsigned(r));
@@ -335,8 +335,8 @@ package body inst_execute_pack is
     end function idx;
 
     function shamt (
-        reg_value : bit_vector(31 downto 0)
-    ) return natural is
+        reg_value : reg_data_type
+    ) return shamt_type_int is
     begin
 
         return to_integer(unsigned(reg_value(4 downto 0)));
@@ -361,7 +361,7 @@ package body inst_execute_pack is
     procedure exec_lb (
         rd     : in reg_type;
         rs1    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_i_type;
         reg    : inout reg_file_type;
         memory : in mem_type
     ) is
@@ -409,7 +409,7 @@ package body inst_execute_pack is
     procedure exec_lh (
         rd     : in reg_type;
         rs1    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_i_type;
         reg    : inout reg_file_type;
         memory : in mem_type
     ) is
@@ -449,7 +449,7 @@ package body inst_execute_pack is
     procedure exec_lw (
         rd     : in reg_type;
         rs1    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_i_type;
         reg    : inout reg_file_type;
         memory : in mem_type
     ) is
@@ -485,7 +485,7 @@ package body inst_execute_pack is
     procedure exec_lbu (
         rd     : in reg_type;
         rs1    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_i_type;
         reg    : inout reg_file_type;
         memory : in mem_type
     ) is
@@ -533,7 +533,7 @@ package body inst_execute_pack is
     procedure exec_lhu (
         rd     : in reg_type;
         rs1    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_i_type;
         reg    : inout reg_file_type;
         memory : in mem_type
     ) is
@@ -575,7 +575,7 @@ package body inst_execute_pack is
     procedure exec_sb (
         rs1    : in reg_type;
         rs2    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_s_type;
         reg    : in reg_file_type;
         memory : inout mem_type
     ) is
@@ -623,7 +623,7 @@ package body inst_execute_pack is
     procedure exec_sh (
         rs1    : in reg_type;
         rs2    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_s_type;
         reg    : in reg_file_type;
         memory : inout mem_type
     ) is
@@ -663,7 +663,7 @@ package body inst_execute_pack is
     procedure exec_sw (
         rs1    : in reg_type;
         rs2    : in reg_type;
-        imm    : in integer;
+        imm    : in imm_s_type;
         reg    : in reg_file_type;
         memory : inout mem_type
     ) is
@@ -831,7 +831,7 @@ package body inst_execute_pack is
     procedure exec_addi (
         rd  : in reg_type;
         rs1 : in reg_type;
-        imm : in integer;
+        imm : in imm_i_type;
         reg : inout reg_file_type
     ) is
     begin
@@ -843,7 +843,7 @@ package body inst_execute_pack is
     procedure exec_slti (
         rd  : in reg_type;
         rs1 : in reg_type;
-        imm : in integer;
+        imm : in imm_i_type;
         reg : inout reg_file_type
     ) is
     begin
@@ -859,7 +859,7 @@ package body inst_execute_pack is
     procedure exec_sltiu (
         rd  : in reg_type;
         rs1 : in reg_type;
-        imm : in integer;
+        imm : in imm_i_type;
         reg : inout reg_file_type
     ) is
     begin
@@ -875,7 +875,7 @@ package body inst_execute_pack is
     procedure exec_xori (
         rd  : in reg_type;
         rs1 : in reg_type;
-        imm : in integer;
+        imm : in imm_i_type;
         reg : inout reg_file_type
     ) is
     begin
@@ -887,7 +887,7 @@ package body inst_execute_pack is
     procedure exec_ori (
         rd  : in reg_type;
         rs1 : in reg_type;
-        imm : in integer;
+        imm : in imm_i_type;
         reg : inout reg_file_type
     ) is
     begin
@@ -899,7 +899,7 @@ package body inst_execute_pack is
     procedure exec_andi (
         rd  : in reg_type;
         rs1 : in reg_type;
-        imm : in integer;
+        imm : in imm_i_type;
         reg : inout reg_file_type
     ) is
     begin
@@ -913,7 +913,7 @@ package body inst_execute_pack is
     procedure exec_slli (
         rd    : in reg_type;
         rs1   : in reg_type;
-        shamt : in reg_type;
+        shamt : in shamt_type;
         reg   : inout reg_file_type
     ) is
     begin
@@ -925,7 +925,7 @@ package body inst_execute_pack is
     procedure exec_srli (
         rd    : in reg_type;
         rs1   : in reg_type;
-        shamt : in reg_type;
+        shamt : in shamt_type;
         reg   : inout reg_file_type
     ) is
     begin
@@ -937,7 +937,7 @@ package body inst_execute_pack is
     procedure exec_srai (
         rd    : in reg_type;
         rs1   : in reg_type;
-        shamt : in reg_type;
+        shamt : in shamt_type;
         reg   : inout reg_file_type
     ) is
     begin
@@ -950,7 +950,7 @@ package body inst_execute_pack is
 
     procedure exec_lui (
         rd  : in reg_type;
-        imm : in data_type;
+        imm : in imm_u_type;
         reg : inout reg_file_type
     ) is
     begin
@@ -961,9 +961,9 @@ package body inst_execute_pack is
 
     procedure exec_auipc (
         rd       : in reg_type;
-        imm      : in data_type;
+        imm      : in imm_u_type;
         reg      : inout reg_file_type;
-        instr_pc : in natural
+        instr_pc : in pc_type
     ) is
     begin
 
@@ -976,10 +976,10 @@ package body inst_execute_pack is
     procedure exec_beq (
         rs1      : in reg_type;
         rs2      : in reg_type;
-        imm      : in integer;
+        imm      : in imm_b_type;
         reg      : in reg_file_type;
-        instr_pc : in natural;
-        pc       : inout natural
+        instr_pc : in pc_type;
+        pc       : inout pc_type
     ) is
     begin
 
@@ -992,10 +992,10 @@ package body inst_execute_pack is
     procedure exec_bne (
         rs1      : in reg_type;
         rs2      : in reg_type;
-        imm      : in integer;
+        imm      : in imm_b_type;
         reg      : in reg_file_type;
-        instr_pc : in natural;
-        pc       : inout natural
+        instr_pc : in pc_type;
+        pc       : inout pc_type
     ) is
     begin
 
@@ -1008,10 +1008,10 @@ package body inst_execute_pack is
     procedure exec_blt (
         rs1      : in reg_type;
         rs2      : in reg_type;
-        imm      : in integer;
+        imm      : in imm_b_type;
         reg      : in reg_file_type;
-        instr_pc : in natural;
-        pc       : inout natural
+        instr_pc : in pc_type;
+        pc       : inout pc_type
     ) is
     begin
 
@@ -1024,10 +1024,10 @@ package body inst_execute_pack is
     procedure exec_bge (
         rs1      : in reg_type;
         rs2      : in reg_type;
-        imm      : in integer;
+        imm      : in imm_b_type;
         reg      : in reg_file_type;
-        instr_pc : in natural;
-        pc       : inout natural
+        instr_pc : in pc_type;
+        pc       : inout pc_type
     ) is
     begin
 
@@ -1040,10 +1040,10 @@ package body inst_execute_pack is
     procedure exec_bltu (
         rs1      : in reg_type;
         rs2      : in reg_type;
-        imm      : in integer;
+        imm      : in imm_b_type;
         reg      : in reg_file_type;
-        instr_pc : in natural;
-        pc       : inout natural
+        instr_pc : in pc_type;
+        pc       : inout pc_type
     ) is
     begin
 
@@ -1056,10 +1056,10 @@ package body inst_execute_pack is
     procedure exec_bgeu (
         rs1      : in reg_type;
         rs2      : in reg_type;
-        imm      : in integer;
+        imm      : in imm_b_type;
         reg      : in reg_file_type;
-        instr_pc : in natural;
-        pc       : inout natural
+        instr_pc : in pc_type;
+        pc       : inout pc_type
     ) is
     begin
 
@@ -1073,9 +1073,9 @@ package body inst_execute_pack is
 
     procedure exec_jal (
         rd       : in reg_type;
-        imm      : in integer;
-        instr_pc : in natural;
-        pc       : inout natural;
+        imm      : in imm_j_type;
+        instr_pc : in pc_type;
+        pc       : inout pc_type;
         reg      : inout reg_file_type
     ) is
     begin
@@ -1088,9 +1088,9 @@ package body inst_execute_pack is
     procedure exec_jalr (
         rd       : in reg_type;
         rs1      : in reg_type;
-        imm      : in integer;
-        instr_pc : in natural;
-        pc       : inout natural;
+        imm      : in imm_i_type;
+        instr_pc : in pc_type;
+        pc       : inout pc_type;
         reg      : inout reg_file_type
     ) is
 
