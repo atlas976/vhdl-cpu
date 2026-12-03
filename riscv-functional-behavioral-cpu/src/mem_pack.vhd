@@ -7,6 +7,9 @@
 library std;
     use std.textio.all;
 
+library ieee;
+    use ieee.numeric_bit.all;
+
 library work;
     use work.defs_pack.all;
     use work.mnemonic_pack.all;
@@ -38,6 +41,22 @@ package mem_pack is
         imm_set      : boolean
     ) return mem_data;
 
+    function hex_val (
+        c : character
+    ) return natural;
+
+    function hex_val (
+        s : string
+    ) return natural;
+
+    function to_imm (
+        s : string(1 to 5)
+    ) return integer;
+
+    function to_reg_type (
+        s : string(1 to 4)
+    ) return reg_type;
+
 end package mem_pack;
 
 package body mem_pack is
@@ -59,9 +78,11 @@ package body mem_pack is
         variable r1_set       : boolean;
         variable r2_set       : boolean;
         variable r3_set       : boolean;
+        variable constants    : boolean;
         variable mnemonic     : mnemonic_type;
         variable mnemonic_set : boolean;
         variable v            : string(1 to 50);
+        variable a            : natural   := 0;
 
     begin
 
@@ -77,33 +98,97 @@ package body mem_pack is
                 next word_loop when not success;
                 next word_loop when v(1) = ' ';
 
-                if (v(1) = '@') then
-                    read(l, v(1 to 5), success);
-                    i := to_addr_type(v(1 to 5));
-                    next line_loop;
-                elsif (v(1) = '#') then
-                    read(l, v(1 to 5), success);
-                    imm     := to_imm(v(1 to 5));
-                    imm_set := TRUE;
-                elsif (v(1) = 'x') then
-                    read(l, v(1 to 2), success);
-                    if (r1_set) then
-                        if (r2_set) then
-                            r3     := to_reg_type(v(1 to 2));
-                            r3_set := TRUE;
-                        else
-                            r2     := to_reg_type(v(1 to 2));
-                            r2_set := TRUE;
-                        end if;
-                    else
-                        r1     := to_reg_type(v(1 to 2));
-                        r1_set := TRUE;
-                    end if;
+                if (i > (2 ** AddrWidth) / 2) then
+                    constants := true;
                 else
-                    read(l, v(2 to 6), success);
-                    mnemonic     := to_mnemonic(v(1 to 6));
-                    mnemonic_set := TRUE;
+                    constants := false;
                 end if;
+
+                case (constants) is
+
+                    when true =>
+
+                        if (v(1) = '@') then
+                            read(l, v(1 to 5), success); assert success
+                                report "Reading line failed , probably wrong format"
+                                severity failure;
+                            a := hex_val(v(1 to 5));
+                            if (a >= 2 ** MemoryAddrSize) then
+                                assert FALSE
+                                    report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned(((2 ** AddrWidth) - 1), RegDataSize)))
+                                    severity failure;
+                            elsif (a <= (2 ** AddrWidth) / 2) then
+                                constants := false;
+                            end if;
+                            i := a;
+                            next line_loop;
+                        elsif (v(1) = 'V') then
+                            read(l, v(2 to 5), success); assert success
+                                report "Reading line failed , probably wrong format"
+                                severity failure;
+                            if ((v(2) = 'A') and (v(3) = 'L') and (v(5) = '#')) then
+                                read(l, v(1 to 8), success); assert success
+                                    report "Reading line failed , probably wrong format"
+                                    severity failure;
+                                mem(i) := bit_vector(to_unsigned(hex_val(v(1 to 4)), RegDataSize / 2)) & bit_vector(to_unsigned(hex_val(v(5 to 8)), RegDataSize / 2));
+                            else
+                                assert FALSE
+                                    report "Wrong sementic for VAL in assembler file"
+                                    severity failure;
+                            end if;
+                        else
+                            assert FALSE
+                                report "Only VAL can be used for the address space past " & to_hex_string(bit_vector(to_unsigned((2 ** AddrWidth) / 2, RegDataSize)))
+                                severity failure;
+                        end if;
+
+                    when others =>
+
+                        if (v(1) = '@') then
+                            read(l, v(1 to 5), success); assert success
+                                report "Reading line failed , probably wrong format"
+                                severity failure;
+                            a := hex_val(v(1 to 5));
+                            if (a >= 2 ** MemoryAddrSize) then
+                                assert FALSE
+                                    report "Address out of range for Address Space up to " & to_hex_string(bit_vector(to_unsigned(((2 ** AddrWidth) - 1), RegDataSize)))
+                                    severity failure;
+                            elsif (a > (2 ** AddrWidth) / 2) then
+                                constants := true;
+                            end if;
+                            i := a;
+                            next line_loop;
+                        elsif (v(1) = '#') then
+                            read(l, v(1 to 5), success); assert success
+                                report "Reading line failed , probably wrong format"
+                                severity failure;
+                            imm     := to_imm(v(1 to 5));
+                            imm_set := TRUE;
+                        elsif (mnemonic_set) then
+                            read(l, v(2 to 4), success); assert success
+                                report "Reading line failed , probably wrong format"
+                                severity failure;
+                            if (r1_set) then
+                                if (r2_set) then
+                                    r3     := to_reg_type(v(1 to 4));
+                                    r3_set := TRUE;
+                                else
+                                    r2     := to_reg_type(v(1 to 4));
+                                    r2_set := TRUE;
+                                end if;
+                            else
+                                r1     := to_reg_type(v(1 to 4));
+                                r1_set := TRUE;
+                            end if;
+                        else
+                            read(l, v(2 to 6), success); assert success
+                                report "Reading line failed , probably wrong format"
+                                severity failure;
+                            mnemonic     := to_mnemonic(v(1 to 6));
+                            mnemonic_set := TRUE;
+                        end if;
+
+                end case;
 
             end loop;
 
@@ -116,6 +201,9 @@ package body mem_pack is
                 r3_set       := FALSE;
                 mnemonic_set := FALSE;
                 imm_set      := FALSE;
+            elsif (constants) then
+                exit line_loop when i = 2 ** MemoryAddrSize - 1;
+                i := i + 1;
             end if;
 
         end loop;
@@ -542,5 +630,401 @@ package body mem_pack is
         return entry;
 
     end function to_mem_entry;
+
+    -- Helper Functions
+
+    function hex_val (
+        c : character
+    ) return natural is
+    begin
+
+        case c is
+
+            when '0' =>
+
+                return 0;
+
+            when '1' =>
+
+                return 1;
+
+            when '2' =>
+
+                return 2;
+
+            when '3' =>
+
+                return 3;
+
+            when '4' =>
+
+                return 4;
+
+            when '5' =>
+
+                return 5;
+
+            when '6' =>
+
+                return 6;
+
+            when '7' =>
+
+                return 7;
+
+            when '8' =>
+
+                return 8;
+
+            when '9' =>
+
+                return 9;
+
+            when 'A' | 'a' =>
+
+                return 10;
+
+            when 'B' | 'b' =>
+
+                return 11;
+
+            when 'C' | 'c' =>
+
+                return 12;
+
+            when 'D' | 'd' =>
+
+                return 13;
+
+            when 'E' | 'e' =>
+
+                return 14;
+
+            when 'F' | 'f' =>
+
+                return 15;
+
+            when others =>
+
+                return 0;
+
+        end case;
+
+    end function hex_val;
+
+    -- value of a hex string (most significant digit first)
+
+    function hex_val (
+        s : string
+    ) return natural is
+
+        variable v : natural := 0;
+
+    begin
+
+        for i in s'range loop
+
+            v := v * 16 + hex_val(s(i));
+
+        end loop;
+
+        return v;
+
+    end function hex_val;
+
+    function to_imm (
+        s : string(1 to 5)
+    ) return integer is
+
+        variable v : natural := 0;
+
+    begin
+
+        v := hex_val(s);
+        -- 20-bit two's complement: FFFFF = -1
+        if (v >= 2 ** 19) then
+            return v - 2 ** 20;
+        else
+            return v;
+        end if;
+
+    end function to_imm;
+
+    function to_reg_type (
+        s : string(1 to 4)
+    ) return reg_type is
+    begin
+
+        case (s) is
+
+            when "x00 " =>
+
+                return x00;
+
+            when "zero" =>
+
+                return zero;
+
+            when "x01 " =>
+
+                return x01;
+
+            when "ra  " =>
+
+                return ra;
+
+            when "x02 " =>
+
+                return x02;
+
+            when "sp  " =>
+
+                return sp;
+
+            when "x03 " =>
+
+                return x03;
+
+            when "gp  " =>
+
+                return gp;
+
+            when "x04 " =>
+
+                return x04;
+
+            when "tp  " =>
+
+                return tp;
+
+            when "x05 " =>
+
+                return x05;
+
+            when "t0  " =>
+
+                return t0;
+
+            when "x06 " =>
+
+                return x06;
+
+            when "t1  " =>
+
+                return t1;
+
+            when "x07 " =>
+
+                return x07;
+
+            when "t2  " =>
+
+                return t2;
+
+            when "x08 " =>
+
+                return x08;
+
+            when "s0  " =>
+
+                return s0;
+
+            when "fp  " =>
+
+                return fp;
+
+            when "x09 " =>
+
+                return x09;
+
+            when "s1  " =>
+
+                return s1;
+
+            when "x10 " =>
+
+                return x10;
+
+            when "a0  " =>
+
+                return a0;
+
+            when "x11 " =>
+
+                return x11;
+
+            when "a1  " =>
+
+                return a1;
+
+            when "x12 " =>
+
+                return x12;
+
+            when "a2  " =>
+
+                return a2;
+
+            when "x13 " =>
+
+                return x13;
+
+            when "a3  " =>
+
+                return a3;
+
+            when "x14 " =>
+
+                return x14;
+
+            when "a4  " =>
+
+                return a4;
+
+            when "x15 " =>
+
+                return x15;
+
+            when "a5  " =>
+
+                return a5;
+
+            when "x16 " =>
+
+                return x16;
+
+            when "a6  " =>
+
+                return a6;
+
+            when "x17 " =>
+
+                return x17;
+
+            when "a7  " =>
+
+                return a7;
+
+            when "x18 " =>
+
+                return x18;
+
+            when "s2  " =>
+
+                return s2;
+
+            when "x19 " =>
+
+                return x19;
+
+            when "s3  " =>
+
+                return s3;
+
+            when "x20 " =>
+
+                return x20;
+
+            when "s4  " =>
+
+                return s4;
+
+            when "x21 " =>
+
+                return x21;
+
+            when "s5  " =>
+
+                return s5;
+
+            when "x22 " =>
+
+                return x22;
+
+            when "s6  " =>
+
+                return s6;
+
+            when "x23 " =>
+
+                return x23;
+
+            when "s7  " =>
+
+                return s7;
+
+            when "x24 " =>
+
+                return x24;
+
+            when "s8  " =>
+
+                return s8;
+
+            when "x25 " =>
+
+                return x25;
+
+            when "s9  " =>
+
+                return s9;
+
+            when "x26 " =>
+
+                return x26;
+
+            when "s10 " =>
+
+                return s10;
+
+            when "x27 " =>
+
+                return x27;
+
+            when "s11 " =>
+
+                return s11;
+
+            when "x28 " =>
+
+                return x28;
+
+            when "t3  " =>
+
+                return t3;
+
+            when "x29 " =>
+
+                return x29;
+
+            when "t4  " =>
+
+                return t4;
+
+            when "x30 " =>
+
+                return x30;
+
+            when "t5  " =>
+
+                return t5;
+
+            when "x31 " =>
+
+                return x31;
+
+            when "t6  " =>
+
+                return t6;
+
+            when others =>
+
+                assert false
+                    report "Invalid register name: " & s
+                    severity failure;
+
+        end case;
+
+    end function to_reg_type;
 
 end package body mem_pack;
