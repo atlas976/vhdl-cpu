@@ -16,12 +16,6 @@ library work;
 package mnemonic_pack is
 
     ------------------------------------------------------------------------------
-    -- Mnemonic type
-    constant mnemonic_width : natural := 6;
-
-    subtype mnemonic_type is string(1 to mnemonic_width);
-
-    ------------------------------------------------------------------------------
     -- Instruction mnemonics
 
     -- Loads
