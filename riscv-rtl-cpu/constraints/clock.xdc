@@ -1,0 +1,2 @@
+# 100 MHz primary clock on the top-level clk input.
+create_clock -name clk -period 10.000 -waveform {0.000 5.000} [get_ports {clk}]
