@@ -117,4 +117,29 @@ package def_pack is
 
     subtype mnemonic_type is string(1 to mnemonic_width);
 
+    ------------------------------------------------------------------------------
+    -- ALU
+
+    type alu_func_type is (
+        alu_add,
+        alu_sub,
+
+        alu_xor,
+        alu_or,
+        alu_and,
+
+        alu_sll,
+        alu_srl,
+        alu_sra,
+
+        alu_slt,
+        alu_sltu,
+        alu_beq,
+        alu_bne,
+        alu_blt,
+        alu_bge,
+        alu_bltu,
+        alu_bgeu
+    );
+
 end package def_pack;
